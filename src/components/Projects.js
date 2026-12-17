@@ -33,7 +33,7 @@ const projects = [
     "A curated multi-brand perfume e-commerce website as part of the Arrowstack Virtual Internship Program.",
   tech: ["E-commerce", "Frontend Development", "Responsive Design"],
   icon: <FaShoppingBag />,
-  image: "https://phylari-scent-ecommerce.vercel.app/favicon.ico",
+  image: "./images/phylari.png",
   link: "https://phylari-scent-ecommerce.vercel.app/",
 },
 ];
