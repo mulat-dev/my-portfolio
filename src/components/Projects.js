@@ -1,6 +1,6 @@
 // src/components/Projects.jsx
 import React from "react";
-import { FaBriefcase, FaUtensils, FaMusic, } from "react-icons/fa";
+import { FaBriefcase, FaUtensils, FaMusic, FaShoppingBag} from "react-icons/fa";
 import "../Styles/Projects.css";
 const projects = [
   {
@@ -27,6 +27,15 @@ const projects = [
     image: 'https://wallpapercat.com/w/full/d/d/2/1169610-3840x2160-desktop-4k-musical-instruments-wallpaper-image.jpg',
     link: null,
   },
+  {
+  title: "Phylari Scent",
+  description:
+    "A curated multi-brand perfume e-commerce website as part of the Arrowstack Virtual Internship Program.",
+  tech: ["E-commerce", "Frontend Development", "Responsive Design"],
+  icon: <FaShoppingBag />,
+  image: "https://phylari-scent-ecommerce.vercel.app/favicon.ico",
+  link: "https://phylari-scent-ecommerce.vercel.app/",
+},
 ];
 
 
