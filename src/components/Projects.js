@@ -1,6 +1,6 @@
 // src/components/Projects.jsx
 import React from "react";
-import { FaBriefcase, FaUtensils, FaMusic, FaWater } from "react-icons/fa";
+import { FaBriefcase, FaUtensils, FaMusic, } from "react-icons/fa";
 import "../Styles/Projects.css";
 const projects = [
   {
