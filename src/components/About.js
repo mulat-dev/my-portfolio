@@ -28,7 +28,7 @@ const About = () => {
           </div>
 
           <div className="about-text">
-            <h3>Frontend Developer & UI Designer</h3>
+            <h3>Web Developer , Telegram Bot Developer , Data Analyst, Virtual Assistance </h3>
             <p>
               I'm Mulat Tesfay, a passionate Web developer with 2+ years of experience crafting modern web experiences. I specialize in building responsive, accessible, and performant websites.
             </p>
