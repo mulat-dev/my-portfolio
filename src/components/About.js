@@ -18,7 +18,7 @@ const About = () => {
               <span className="keyword">const</span> <span className="name">developer</span> = {'{'}
               <br />&nbsp;&nbsp;<span className="prop">name</span>: <span className="string">'Mulat Tesfay'</span>,
               <br />&nbsp;&nbsp;<span className="prop">title</span>: <span className="string">'Frontend Developer  | AI Enthusiast |Virtual Assistance | Musician | Data Analyst '</span>,
-              <br />&nbsp;&nbsp;<span className="prop">location</span>: <span className="string">'Mekelle, Tigray, Ethiopia'</span>,
+              <br />&nbsp;&nbsp;<span className="prop">location</span>: <span className="string">'Addis Ababa, Ethiopia'</span>,
               <br />&nbsp;&nbsp;<span className="prop">skills</span>: [<span className="string">'JavaScript'</span>, <span className="string">'React'</span>, <span className="string">'Tailwind'</span>, <span className="string">'Next.js'</span>, <span className="string">'......'</span>],
               <br />&nbsp;&nbsp;<span className="prop">experience</span>: <span className="number">5</span>,
               <br />&nbsp;&nbsp;<span className="prop">passion</span>: <span className="string">'Building beautiful UIs'</span>,
