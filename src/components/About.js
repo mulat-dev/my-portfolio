@@ -17,7 +17,7 @@ const About = () => {
             <pre>
               <span className="keyword">const</span> <span className="name">developer</span> = {'{'}
               <br />&nbsp;&nbsp;<span className="prop">name</span>: <span className="string">'Mulat Tesfay'</span>,
-              <br />&nbsp;&nbsp;<span className="prop">title</span>: <span className="string">'Frontend Developer  | AI Enthusiast |Virtual Assistance | Musician | Data Analyst '</span>,
+              <br />&nbsp;&nbsp;<span className="prop">title</span>: <span className="string">'Web Developer  | AI Enthusiast | Certified Virtual Assistance | Musician | Data Analyst '</span>,
               <br />&nbsp;&nbsp;<span className="prop">location</span>: <span className="string">'Addis Ababa, Ethiopia'</span>,
               <br />&nbsp;&nbsp;<span className="prop">skills</span>: [<span className="string">'JavaScript'</span>, <span className="string">'React'</span>, <span className="string">'Tailwind'</span>, <span className="string">'Next.js'</span>, <span className="string">'......'</span>],
               <br />&nbsp;&nbsp;<span className="prop">experience</span>: <span className="number">5</span>,
@@ -30,7 +30,7 @@ const About = () => {
           <div className="about-text">
             <h3>Frontend Developer & UI Designer</h3>
             <p>
-              I'm Mulat Tesfay, a passionate frontend developer with 5+ years of experience crafting modern web experiences. I specialize in building responsive, accessible, and performant websites.
+              I'm Mulat Tesfay, a passionate Web developer with 2+ years of experience crafting modern web experiences. I specialize in building responsive, accessible, and performant websites.
             </p>
             <p>
               My approach combines clean code with creative design. I keep up with the latest frontend technologies to create experiences that are both user-focused and business-aligned.
