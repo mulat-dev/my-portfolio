@@ -31,9 +31,9 @@ const projects = [
   title: "Phylari Scent",
   description:
     "A curated multi-brand perfume e-commerce website as part of the Arrowstack Virtual Internship Program.",
-  tech: ["E-commerce", "Frontend Development", "Responsive Design"],
+  tech: ["E-commerce", "Responsive Design"],
   icon: <FaShoppingBag />,
-  image: "./images/phylari.png",
+  image: 'https://zermatusa.com/cdn/shop/articles/zermat-many-perfumes.jpg?v=1763604631',
   link: "https://phylari-scent-ecommerce.vercel.app/",
 },
 ];
