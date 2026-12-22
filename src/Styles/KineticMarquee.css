@@ -1,0 +1,63 @@
+.kinetic-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(12, 13, 18, 0.72);
+  user-select: none;
+}
+
+.kinetic-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.kinetic-marquee.reverse .kinetic-marquee-track {
+  animation-direction: reverse;
+  animation-duration: 38s;
+}
+
+.kinetic-marquee:hover .kinetic-marquee-track {
+  animation-play-state: paused;
+}
+
+.kinetic-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.85rem;
+  padding-right: 1.85rem;
+  white-space: nowrap;
+}
+
+.kinetic-marquee-text {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+}
+
+.kinetic-marquee-sep {
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-marquee-track {
+    animation: none;
+  }
+}

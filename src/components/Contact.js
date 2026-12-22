@@ -1,5 +1,4 @@
-import React from "react";
-import "../Styles/Contact.css";
+import React, { useState } from 'react';
 import {
   FaGithub,
   FaFacebookF,
@@ -8,107 +7,172 @@ import {
   FaMapMarkerAlt,
   FaEnvelope,
   FaPhone,
+  FaPaperPlane,
 } from 'react-icons/fa';
 import { SiTelegram } from 'react-icons/si';
+import TiltFrame3D from './TiltFrame3D';
+import '../Styles/Contact.css';
+
+const SOCIALS = [
+  { href: 'https://t.me/j_amahus', label: 'Telegram', icon: SiTelegram },
+  { href: 'https://github.com/mulat-dev', label: 'GitHub', icon: FaGithub },
+  { href: 'https://instagram.com/mulat_tesfay1', label: 'Instagram', icon: FaInstagram },
+  { href: 'https://web.facebook.com/wedi.ngas.202', label: 'Facebook', icon: FaFacebookF },
+  { href: 'https://twitter.com/yourhandle', label: 'Twitter', icon: FaTwitter },
+];
 
 const Contact = () => {
-  const sendTelegramMessage = (e) => {
+  const [status, setStatus] = useState({ type: 'idle', message: '' });
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const message = form.message.value.trim();
 
-    const name = e.target.name.value;
-    const email = e.target.email.value;
-    const message = e.target.message.value;
+    const botToken = process.env.REACT_APP_TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.REACT_APP_TELEGRAM_CHAT_ID;
 
-    const botToken = "8106186860:AAGb_zNKVuCI0cfPf-EARXHMIXhj2sLQBzU";
-    const chatId = "6872515833"; // 👈 Replace this with your real Telegram ID
-
-    const text = `
-📝 *New Contact Message*
-👤 *Name*: ${name}
-📧 *Email*: ${email}
-💬 *Message*: ${message}
-`;
-
-    fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: text,
-        parse_mode: "Markdown",
-      }),
-    })
-      .then(() => {
-        alert("✅ Message sent to Telegram!");
-        e.target.reset();
-      })
-      .catch(() => {
-        alert("❌ Failed to send message. Check your connection.");
+    if (!botToken || !chatId) {
+      setStatus({
+        type: 'notice',
+        message: 'Contact delivery is not configured yet. Please email mulllertesfay101@gmail.com directly or reach out on Telegram.',
       });
+      return;
+    }
+
+    setSubmitting(true);
+    setStatus({ type: 'idle', message: '' });
+
+    const text = `New Contact Message\nName: ${name}\nEmail: ${email}\nMessage: ${message}`;
+
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text,
+        }),
+      });
+      if (!res.ok) throw new Error('Request failed');
+      setStatus({ type: 'success', message: 'Message sent. Thanks for reaching out!' });
+      form.reset();
+    } catch {
+      setStatus({
+        type: 'error',
+        message: 'Could not send message. Please check your connection or email directly.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <section id="contact" className="contact-section">
-      <div className="contact-wrapper">
-        <form onSubmit={sendTelegramMessage} className="contact-form">
-          <label>Name</label>
-          <input type="text" name="name" placeholder="Your name" required />
+    <section id="contact" className="section-shell contact-section">
+      <div className="section-inner">
+        <div className="section-head">
+          <span className="section-kicker">04. Contact</span>
+          <h2 className="section-title">Start a conversation.</h2>
+          <p className="section-lead">
+            Available for custom builds, Telegram apps, and collaborative product work.
+          </p>
+        </div>
 
-          <label>Email</label>
-          <input type="email" name="email" placeholder="Your email" required />
+        <div className="contact-layout">
+          <TiltFrame3D className="contact-form-wrap" maxTilt={4}>
+            <form onSubmit={handleSubmit} className="contact-form" noValidate>
+              <div className="form-field">
+                <label htmlFor="contact-name">Name</label>
+                <input id="contact-name" type="text" name="name" placeholder="Your name" required />
+              </div>
 
-          <label>Message</label>
-          <textarea name="message" placeholder="Your message..." rows="6" required />
+              <div className="form-field">
+                <label htmlFor="contact-email">Email</label>
+                <input id="contact-email" type="email" name="email" placeholder="you@example.com" required />
+              </div>
 
-          <button type="submit" className="btn-gradient">
-            Send Message
-          </button>
-        </form>
+              <div className="form-field">
+                <label htmlFor="contact-message">Message</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  placeholder="Tell me about your project..."
+                  rows="5"
+                  required
+                />
+              </div>
 
-        {/* Right: Contact Info */}
-        <div className="contact-info">
-          <h3>Contact Information</h3>
+              {status.message && (
+                <p
+                  role="status"
+                  className={`form-status form-status-${status.type}`}
+                >
+                  {status.message}
+                </p>
+              )}
 
-          <div className="info-item">
-            <div className="icon bg-gradient">
-              <FaMapMarkerAlt />
+              <button type="submit" className="btn-primary form-submit" disabled={submitting}>
+                <span>{submitting ? 'Sending...' : 'Send Message'}</span>
+                <FaPaperPlane aria-hidden="true" />
+              </button>
+            </form>
+          </TiltFrame3D>
+
+          <div className="contact-info">
+            <div className="info-list">
+              <div className="info-row">
+                <div className="info-icon" aria-hidden="true">
+                  <FaMapMarkerAlt />
+                </div>
+                <div>
+                  <h3>Location</h3>
+                  <p>Addis Ababa, Ethiopia</p>
+                </div>
+              </div>
+
+              <div className="info-row">
+                <div className="info-icon" aria-hidden="true">
+                  <FaEnvelope />
+                </div>
+                <div>
+                  <h3>Email</h3>
+                  <a href="mailto:mulllertesfay101@gmail.com">mulllertesfay101@gmail.com</a>
+                </div>
+              </div>
+
+              <div className="info-row">
+                <div className="info-icon" aria-hidden="true">
+                  <FaPhone />
+                </div>
+                <div>
+                  <h3>Phone</h3>
+                  <p className="tabular">+251 900 416 595</p>
+                  <p className="tabular">+251 704 033 436</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <strong>Location</strong>
-              <p>Addis Ababa, Ethiopia</p>
-            </div>
-          </div>
 
-          <div className="info-item">
-            <div className="icon bg-gradient">
-              <FaEnvelope />
+            <div className="social-block">
+              <h4>Connect Online</h4>
+              <div className="social-links">
+                {SOCIALS.map(({ href, label, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="social-btn"
+                    aria-label={label}
+                    title={label}
+                  >
+                    <Icon aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
-            <div>
-              <strong>Email</strong>
-              <p>mulllertesfay101@gmail.com</p>
-            </div>
-          </div>
-
-          <div className="info-item">
-            <div className="icon bg-gradient">
-              <FaPhone />
-            </div>
-            <div>
-              <strong>Phone</strong>
-              <p>+251900416595</p>
-              <p>+251704033436</p>
-            </div>
-          </div>
-
-          <h4 className="follow-label">Contact Me</h4>
-          <div className="social-icons">
-            <a href="https://t.me/j_amahus" target="_blank" rel="noopener noreferrer"><SiTelegram /></a>
-            <a href="https://web.facebook.com/wedi.ngas.202" target="_blank" rel="noopener noreferrer"><FaFacebookF /></a>
-            <a href="https://instagram.com/mulat_tesfay1" target="_blank" rel="noopener noreferrer"><FaInstagram /></a>
-            <a href="https://github.com/mulat-dev" target="_blank" rel="noopener noreferrer"><FaGithub /></a>
-            <a href="https://twitter.com/yourhandle" target="_blank" rel="noopener noreferrer"><FaTwitter /></a>
           </div>
         </div>
       </div>

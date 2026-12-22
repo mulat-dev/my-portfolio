@@ -1,34 +1,61 @@
-// src/components/Header.jsx
 import React, { useState } from 'react';
-import '../Styles/Header.css'; // Assuming you have a CSS file for styling
+import { FaBars, FaTimes } from 'react-icons/fa';
+import '../Styles/Header.css';
+
+const NAV_ITEMS = [
+  { href: '#about', label: 'About' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#contact', label: 'Contact' },
+];
+
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const toggleMenu = () => setMenuOpen(!menuOpen);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="header">
-      <div className="header-container">
-        <div className="logo">MT</div>
-        <nav className="nav-links">
-          <a href="#home" className="nav-link">Home</a>
-          <a href="#about" className="nav-link">About</a>
-          <a href="#projects" className="nav-link">Projects</a>
-          <a href="#skills" className="nav-link">Skills</a>
-          <a href="#contact" className="nav-link">Contact</a>
+    <header className="site-header">
+      <div className="site-header-inner">
+        <a href="#home" className="site-wordmark" onClick={closeMenu}>
+          Mulat Tesfay
+        </a>
+
+        <nav className="site-nav" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.href} href={item.href} className="site-nav-link">
+              {item.label}
+            </a>
+          ))}
         </nav>
-        <button className="menu-toggle" onClick={toggleMenu}>
-          ☰
-        </button>
-      </div>
-      {menuOpen && (
-        <div className="mobile-menu">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#projects">Projects</a>
-          <a href="#skills">Skills</a>
-          <a href="#contact">Contact</a>
+
+        <div className="site-header-action">
+          <a href="#contact" className="header-cta">
+            Get in touch
+          </a>
+          <button
+            type="button"
+            className="menu-toggle"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
+          </button>
         </div>
+      </div>
+
+      {menuOpen && (
+        <nav className="mobile-menu" aria-label="Mobile navigation">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.href} href={item.href} className="mobile-nav-link" onClick={closeMenu}>
+              {item.label}
+            </a>
+          ))}
+          <a href="#contact" className="btn-primary mobile-cta" onClick={closeMenu}>
+            Get in touch
+          </a>
+        </nav>
       )}
     </header>
   );

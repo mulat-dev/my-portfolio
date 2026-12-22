@@ -1,0 +1,39 @@
+.animatic-stage-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #09090b;
+}
+
+.animatic-stage-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.animatic-stage-mount canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.animatic-stage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(9, 9, 11, 0.08) 0%, rgba(9, 9, 11, 0.56) 72%, rgba(9, 9, 11, 0.88) 100%),
+    linear-gradient(180deg, rgba(9, 9, 11, 0.55) 0%, rgba(9, 9, 11, 0.1) 28%, rgba(9, 9, 11, 0.18) 76%, rgba(9, 9, 11, 0.82) 100%);
+}
+
+.animatic-stage-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 68% 35%, rgba(229, 169, 60, 0.16), transparent 46%),
+    radial-gradient(circle at 25% 70%, rgba(138, 180, 248, 0.12), transparent 50%),
+    #09090b;
+}

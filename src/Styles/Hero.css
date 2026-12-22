@@ -1,195 +1,263 @@
 .hero-section {
-  padding: 8rem 1.5rem 5rem;
-  background: #ffffff;
-  color: #0a0a0a;
+  min-height: 100vh;
+  padding: 7.5rem 1.5rem 4rem;
+  display: flex;
+  align-items: center;
 }
 
-.hero-container {
-  max-width: 1200px;
+.hero-inner {
+  max-width: var(--container-max);
+  width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  gap: 3.5rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  max-width: 620px;
+}
+
+.hero-disciplines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.hero-headline {
+  font-size: clamp(2.45rem, 4.6vw, 4.05rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.hero-accent {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.hero-lead {
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 52ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.hero-visual {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
 }
 
-@media (min-width: 768px) {
-  .hero-container {
-    flex-direction: row;
-    justify-content: space-between;
+.portrait-stage {
+  position: relative;
+  width: 100%;
+  max-width: 405px;
+  border-radius: var(--radius-lg);
+}
+
+.portrait-layer-deep {
+  position: absolute;
+  inset: 24px -24px -24px 24px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(138, 180, 248, 0.22);
+  background: rgba(10, 12, 18, 0.25);
+  transform: translateZ(-52px) rotate(-1.5deg);
+  pointer-events: none;
+}
+
+.portrait-backplate {
+  position: absolute;
+  inset: 12px -12px -12px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(229, 169, 60, 0.42);
+  background: rgba(16, 17, 22, 0.36);
+  transform: translateZ(-26px);
+  pointer-events: none;
+}
+
+.portrait-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-solid);
+  aspect-ratio: 1 / 1.04;
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.62);
+}
+
+.portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: contrast(1.06) brightness(0.98);
+  transition: transform 360ms var(--ease-settle);
+}
+
+.portrait-stage:hover .portrait-img {
+  transform: scale(1.03);
+}
+
+.portrait-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.08) 0%, rgba(9, 9, 11, 0) 45%, rgba(9, 9, 11, 0.86) 100%);
+  pointer-events: none;
+}
+
+.portrait-reticle {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  transform: translateZ(20px);
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(229, 169, 60, 0.82);
+  border-style: solid;
+  border-width: 0;
+}
+
+.reticle-corner.tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.reticle-corner.tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.reticle-corner.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.reticle-corner.br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.portrait-caption {
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.35rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  transform: translateZ(24px);
+}
+
+.portrait-name {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.portrait-loc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 1.5rem 0;
+  gap: 1.5rem;
+  background: rgba(9, 9, 11, 0.48);
+}
+
+.hero-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hero-metric-val {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hero-metric-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .hero-visual {
+    justify-content: flex-start;
+  }
+
+  .portrait-stage {
+    max-width: 350px;
+  }
+
+  .hero-strip {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-.hero-text {
-  max-width: 550px;
-  margin-bottom: 2rem;
+@media (max-width: 600px) {
+  .hero-section {
+    padding: 6rem 1.15rem 3rem;
+  }
+
+  .hero-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .portrait-layer-deep,
+  .portrait-backplate {
+    display: none;
+  }
 }
-
-.badge {
-  display: inline-block;
-  padding: 0.25rem 1rem;
-  background: #ede9fe;
-  color: #6d28d9;
-  font-weight: 500;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  margin-bottom: 1.5rem;
-}
-
-.hero-text h1 {
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-bottom: 1.5rem;
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, #6d28d9, #ec4899);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-text p {
-  font-size: 1.125rem;
-  color: #666;
-  margin-bottom: 2rem;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 1rem;
-}
-
-.btn {
-  padding: 0.75rem 2rem;
-  border-radius: 9999px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: 0.3s;
-}
-
-.btn.primary {
-  background: linear-gradient(90deg, #6d28d9, #ec4899);
-  color: white;
-  text-align: left;
-  justify-content: left;
-  align-self: flex-start;
-}
-
-.btn.primary:hover {
-  opacity: 0.9;
-}
-
-.btn.secondary {
-  border: 2px solid #ccc;
-  color: #333;
-}
-
-.btn.secondary:hover {
-  border-color: #6d28d9;
-}
-
-.hero-image {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.photo-ring {
-  background: linear-gradient(90deg, #6d28d9, #ec4899);
-  padding: 4px;
-  border-radius: 50%;
-  width: 250px;
-  height: 250px;
-}
-
-.photo {
-  width: 100%;
-  height: 100%;
-  background: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.avatar {
-  width: 150px;
-  height: 150px;
-  color: #ccc;
-  border-radius: 50%;
-}
-
-.experience-badge {
-  position: absolute;
-  right: -10px;
-  bottom: -10px;
-  background: linear-gradient(90deg, #6d28d9, #ec4899);
-  color: white;
-  width: 60px;
-  height: 60px;
-  font-weight: bold;
-  font-size: 1.25rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Add these styles to your Hero.css */
-
-.badge {
-    /* Keep your existing .badge styles, e.g.: */
-    background-color: #333; /* Example background */
-    color: #fff; /* Example text color */
-    padding: 8px 15px;
-    border-radius: 20px;
-    display: inline-block; /* Ensures the badge only takes up necessary width */
-    margin-bottom: 20px; /* Space below the badge */
-    font-weight: bold;
-    text-align: center; /* Center the list if it wraps */
-}
-
-/* Add these styles to your Hero.css */
-
-.badge {
-    /* Keep your existing .badge styles, e.g.: */
-    background-color: #333; /* Example background */
-    color: #fff; /* Example text color */
-    padding: 8px 15px;
-    border-radius: 20px;
-    display: inline-block; /* Ensures the badge only takes up necessary width */
-    margin-bottom: 20px; /* Space below the badge */
-    font-weight: bold;
-    text-align: center; /* Center the list if it wraps */
-}
-
-.badge .skills-list {
-    list-style: none; /* Removes default bullet points */
-    padding: 0;
-    margin: 0;
-    display: flex; /* Arranges list items horizontally */
-    flex-wrap: wrap; /* Allows items to wrap to the next line if space is limited */
-    justify-content: center; /* Centers the items within the badge */
-    align-items: center; /* Vertically aligns items */
-    gap: 5px; /* Adds a small gap between items */
-}
-
-.badge .skills-list li {
-    white-space: nowrap; /* Prevents individual skill names from breaking */
-    font-size: 0.9em; /* Adjust font size as needed */
-    /* Any other specific styling for list items */
-}
-
-/* Add a separator after each list item except the last one */
-.badge .skills-list li:not(:last-child)::after {
-    content: ' | '; /* The separator character */
-    color: rgba(255, 255, 255, 0.7); /* A slightly lighter color for the separator */
-    margin-left: 5px; /* Space between the skill and the separator */
-}
-
-/* You might also want to adjust the font-size or line-height of the badge if needed */
-
-
-
-
-

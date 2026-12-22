@@ -1,78 +1,85 @@
-// src/components/About.jsx
 import React from 'react';
+import { FaCode, FaMobileAlt, FaPaintBrush, FaTachometerAlt } from 'react-icons/fa';
+import TiltFrame3D from './TiltFrame3D';
 import '../Styles/About.css';
-import { FaCode, FaMobileAlt, FaPaintBrush, FaTachometerAlt } from 'react-icons/fa';  // Import Font Awesome icons
+
+const CAPABILITIES = [
+  {
+    icon: FaCode,
+    title: 'Clean Code',
+    detail: 'Maintainable & scalable architecture',
+  },
+  {
+    icon: FaMobileAlt,
+    title: 'Responsive',
+    detail: 'Fluid layouts across every screen',
+  },
+  {
+    icon: FaPaintBrush,
+    title: 'UI / UX Design',
+    detail: 'Clear hierarchy & spatial craft',
+  },
+  {
+    icon: FaTachometerAlt,
+    title: 'Performance',
+    detail: 'Fast load & smooth 60fps motion',
+  },
+];
 
 const About = () => {
   return (
-    <section id="about" className="about-section">
-      <div className="about-container">
-        <div className="about-header">
-          <h2>About Me</h2>
-          <div className="divider" />
+    <section id="about" className="section-shell about-section">
+      <div className="section-inner">
+        <div className="section-head">
+          <span className="section-kicker">01. About</span>
+          <h2 className="section-title">Engineering with rhythm and clarity.</h2>
         </div>
 
-        <div className="about-content">
-          <div className="code-box">
-            <pre>
-              <span className="keyword">const</span> <span className="name">developer</span> = {'{'}
-              <br />&nbsp;&nbsp;<span className="prop">name</span>: <span className="string">'Mulat Tesfay'</span>,
-              <br />&nbsp;&nbsp;<span className="prop">title</span>: <span className="string">'Web Developer  | AI Enthusiast | Certified Virtual Assistance | Musician | Data Analyst '</span>,
-              <br />&nbsp;&nbsp;<span className="prop">location</span>: <span className="string">'Addis Ababa, Ethiopia'</span>,
-              <br />&nbsp;&nbsp;<span className="prop">skills</span>: [<span className="string">'JavaScript'</span>, <span className="string">'React'</span>, <span className="string">'Tailwind'</span>, <span className="string">'Next.js'</span>, <span className="string">'......'</span>],
-              <br />&nbsp;&nbsp;<span className="prop">experience</span>: <span className="number">5</span>,
-              <br />&nbsp;&nbsp;<span className="prop">passion</span>: <span className="string">'Building beautiful UIs'</span>,
-              <br />&nbsp;&nbsp;<span className="prop">sayHello</span>: <span className="keyword">()</span> =&gt; console.<span className="function">log</span>(<span className="string">'Let\'s create something amazing!'</span>)
-              <br />{'}'};
-            </pre>
-          </div>
+        <div className="about-layout">
+          <TiltFrame3D className="code-panel-wrap" maxTilt={6}>
+            <div className="code-panel">
+              <div className="code-panel-head">
+                <span className="code-filename">developer.js</span>
+                <span className="code-meta">Addis Ababa · ET</span>
+              </div>
+              <pre className="code-body">
+                <code>
+                  <span className="tok-kw">const</span> <span className="tok-name">developer</span> = {'{\n'}
+                  {'  '}<span className="tok-prop">name</span>: <span className="tok-str">'Mulat Tesfay'</span>,{'\n'}
+                  {'  '}<span className="tok-prop">roles</span>: [<span className="tok-str">'Software Developer'</span>,{'\n'}
+                  {'          '}<span className="tok-str">'Telegram App Developer'</span>,{'\n'}
+                  {'          '}<span className="tok-str">'Data Analyst'</span>, <span className="tok-str">'Virtual Assistance'</span>],{'\n'}
+                  {'  '}<span className="tok-prop">location</span>: <span className="tok-str">'Addis Ababa, Ethiopia'</span>,{'\n'}
+                  {'  '}<span className="tok-prop">experience</span>: <span className="tok-num">5</span>,{'\n'}
+                  {'  '}<span className="tok-prop">stack</span>: [<span className="tok-str">'React'</span>, <span className="tok-str">'Next.js'</span>, <span className="tok-str">'Three.js'</span>, <span className="tok-str">'Node.js'</span>],{'\n'}
+                  {'  '}<span className="tok-prop">focus</span>: <span className="tok-str">'Building memorable digital UIs'</span>{'\n'}
+                  {'}'};
+                </code>
+              </pre>
+            </div>
+          </TiltFrame3D>
 
-          <div className="about-text">
-            <h3>Web Developer , Telegram Bot Developer , Data Analyst, Virtual Assistance </h3>
+          <div className="about-story">
+            <h3>Turning ideas into responsive, lasting products.</h3>
             <p>
-              I'm Mulat Tesfay, a passionate Web developer with 2+ years of experience crafting modern web experiences. I specialize in building responsive, accessible, and performant websites.
+              I'm Mulat Tesfay, based in Addis Ababa, with over five years of creative technical work across web applications, Telegram apps, and data analysis.
             </p>
             <p>
-              My approach combines clean code with creative design. I keep up with the latest frontend technologies to create experiences that are both user-focused and business-aligned.
+              My approach blends clean engineering with visual direction — bringing together interface design, analytical clarity, and reliable virtual assistance so every project runs smoothly end to end.
             </p>
 
-            <div className="features-grid">
-              <div className="feature">
-                <div className="icon">
-                  <FaCode /> {/* Clean Code Icon */}
+            <div className="capabilities-grid">
+              {CAPABILITIES.map(({ icon: Icon, title, detail }) => (
+                <div key={title} className="capability-item">
+                  <div className="capability-icon" aria-hidden="true">
+                    <Icon />
+                  </div>
+                  <div>
+                    <h4>{title}</h4>
+                    <p>{detail}</p>
+                  </div>
                 </div>
-                <div>
-                  <h4>Clean Code</h4>
-                  <p>Maintainable & Scalable</p>
-                </div>
-              </div>
-              <div className="feature">
-                <div className="icon">
-                  <FaMobileAlt /> {/* Responsive Icon */}
-                </div>
-                <div>
-                  <h4>Responsive</h4>
-                  <p>Mobile-First Approach</p>
-                </div>
-              </div>
-              <div className="feature">
-                <div className="icon">
-                  <FaPaintBrush /> {/* UI/UX Design Icon */}
-                </div>
-                <div>
-                  <h4>UI/UX Design</h4>
-                  <p>Creative & Intuitive</p>
-                </div>
-              </div>
-              <div className="feature">
-                <div className="icon">
-                  <FaTachometerAlt /> {/* Performance Icon */}
-                </div>
-                <div>
-                  <h4>Performance</h4>
-                  <p>Fast & Optimized</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
