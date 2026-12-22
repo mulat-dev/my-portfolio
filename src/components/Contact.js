@@ -32,13 +32,10 @@ const Contact = () => {
     const email = form.email.value.trim();
     const message = form.message.value.trim();
 
-    const botToken = process.env.REACT_APP_TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.REACT_APP_TELEGRAM_CHAT_ID;
-
-    if (!botToken || !chatId) {
+    if (!name || !email || !message) {
       setStatus({
-        type: 'notice',
-        message: 'Contact delivery is not configured yet. Please email mulllertesfay101@gmail.com directly or reach out on Telegram.',
+        type: 'error',
+        message: 'Please fill out your name, email, and message.',
       });
       return;
     }
@@ -46,20 +43,39 @@ const Contact = () => {
     setSubmitting(true);
     setStatus({ type: 'idle', message: '' });
 
-    const text = `New Contact Message\nName: ${name}\nEmail: ${email}\nMessage: ${message}`;
-
     try {
-      const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text,
-        }),
+        body: JSON.stringify({ name, email, message }),
       });
-      if (!res.ok) throw new Error('Request failed');
-      setStatus({ type: 'success', message: 'Message sent. Thanks for reaching out!' });
-      form.reset();
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (res.ok) {
+        setStatus({ type: 'success', message: 'Message sent. Thanks for reaching out!' });
+        form.reset();
+        return;
+      }
+
+      if (res.status === 503 || res.status === 404) {
+        setStatus({
+          type: 'notice',
+          message:
+            'Contact delivery is not configured on the server yet. Please email mulllertesfay101@gmail.com directly or reach out on Telegram.',
+        });
+        return;
+      }
+
+      setStatus({
+        type: 'error',
+        message: data?.error || 'Could not send message. Please try again later.',
+      });
     } catch {
       setStatus({
         type: 'error',
