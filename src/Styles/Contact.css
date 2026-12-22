@@ -60,6 +60,17 @@
   outline: none;
 }
 
+.form-field input:-webkit-autofill,
+.form-field input:-webkit-autofill:hover,
+.form-field input:-webkit-autofill:focus,
+.form-field textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0d0e13 inset;
+  -webkit-text-fill-color: #f4f4f6;
+  caret-color: #f4f4f6;
+  border-color: var(--border-strong);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .form-status {
   padding: 0.75rem 0.95rem;
   border-radius: var(--radius-sm);

@@ -67,7 +67,7 @@ const Contact = () => {
         setStatus({
           type: 'notice',
           message:
-            'Contact delivery is not configured on the server yet. Please email mulllertesfay101@gmail.com directly or reach out on Telegram.',
+            'Contact delivery is not configured on the server yet. Please email mullertesfaye101@gmail.com directly or reach out on Telegram.',
         });
         return;
       }
@@ -155,7 +155,7 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3>Email</h3>
-                  <a href="mailto:mulllertesfay101@gmail.com">mulllertesfay101@gmail.com</a>
+                  <a href="mailto:mullertesfaye101@gmail.com">mullertesfaye101@gmail.com</a>
                 </div>
               </div>
 
