@@ -3,7 +3,7 @@ import { FaArrowRight } from 'react-icons/fa';
 import TiltFrame3D from './TiltFrame3D';
 import '../Styles/Hero.css';
 
-const PORTRAIT_URL = `${process.env.PUBLIC_URL || ''}/assets/aistudio/image_61dcdeec.png`;
+const PORTRAIT_URL = `${process.env.PUBLIC_URL || ''}/assets/aistudio/photo_2026-12-15_12-07-25_3a49dda2.jpg`;
 
 const HeroSection = () => {
   return (
@@ -47,7 +47,7 @@ const HeroSection = () => {
               <div className="portrait-card">
                 <img
                   src={PORTRAIT_URL}
-                  alt="Mulat Tesfay monochrome portrait"
+                  alt="Mulat Tesfay portrait"
                   className="portrait-img"
                   referrerPolicy="no-referrer"
                 />

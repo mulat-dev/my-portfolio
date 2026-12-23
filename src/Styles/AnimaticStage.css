@@ -4,7 +4,10 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-color: #09090b;
+  background:
+    radial-gradient(ellipse 80% 55% at 15% 18%, rgba(28, 78, 118, 0.45) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 50% at 85% 24%, rgba(78, 42, 112, 0.4) 0%, transparent 58%),
+    #0c1629;
 }
 
 .animatic-stage-mount {
@@ -12,6 +15,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0.92;
 }
 
 .animatic-stage-mount canvas {
@@ -25,15 +29,19 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(9, 9, 11, 0.08) 0%, rgba(9, 9, 11, 0.56) 72%, rgba(9, 9, 11, 0.88) 100%),
-    linear-gradient(180deg, rgba(9, 9, 11, 0.55) 0%, rgba(9, 9, 11, 0.1) 28%, rgba(9, 9, 11, 0.18) 76%, rgba(9, 9, 11, 0.82) 100%);
+    radial-gradient(circle at 16% 18%, rgba(45, 212, 191, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 86% 28%, rgba(139, 92, 246, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 72% 76%, rgba(240, 180, 76, 0.11) 0%, transparent 44%),
+    radial-gradient(ellipse at 50% 45%, rgba(12, 22, 41, 0.04) 0%, rgba(12, 22, 41, 0.46) 72%, rgba(9, 15, 28, 0.82) 100%),
+    linear-gradient(180deg, rgba(11, 19, 34, 0.48) 0%, rgba(11, 19, 34, 0.08) 28%, rgba(14, 24, 42, 0.18) 76%, rgba(9, 15, 28, 0.78) 100%);
 }
 
 .animatic-stage-fallback {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 68% 35%, rgba(229, 169, 60, 0.16), transparent 46%),
-    radial-gradient(circle at 25% 70%, rgba(138, 180, 248, 0.12), transparent 50%),
-    #09090b;
+    radial-gradient(circle at 68% 32%, rgba(240, 180, 76, 0.22), transparent 46%),
+    radial-gradient(circle at 22% 72%, rgba(45, 212, 191, 0.18), transparent 50%),
+    radial-gradient(circle at 80% 78%, rgba(139, 92, 246, 0.2), transparent 50%),
+    linear-gradient(160deg, #0b1322 0%, #101e36 52%, #0e192e 100%);
 }

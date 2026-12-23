@@ -109,10 +109,10 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
-    // Scene & horizon-matched fog
+    // Scene & atmospheric sapphire-indigo horizon fog
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x09090b);
-    scene.fog = new THREE.FogExp2(0x09090b, 0.042);
+    scene.background = new THREE.Color(0x0c1629);
+    scene.fog = new THREE.FogExp2(0x10203a, 0.036);
 
     // Procedural studio reflection map (RoomEnvironment)
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -131,11 +131,11 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
     _currentLook.set(...CAMERA_BEATS[0].target);
     camera.lookAt(_currentLook);
 
-    // 3-Point Warm / Cool Studio Lighting Rig
-    const hemi = new THREE.HemisphereLight(0x9fb8e8, 0x26221c, 0.72);
+    // Multi-tone Atmospheric Studio Lighting Rig (sapphire / teal / plum / gold)
+    const hemi = new THREE.HemisphereLight(0x8ec5ff, 0x2d1f3a, 0.95);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffdfb0, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xffe0ad, 2.35);
     keyLight.position.set(6, 8, 7);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -152,13 +152,17 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7fa8ff, 1.35);
+    const rimLight = new THREE.DirectionalLight(0x5ea8ff, 1.65);
     rimLight.position.set(-7, 4, -6);
     scene.add(rimLight);
 
-    const fillPoint = new THREE.PointLight(0xe5a93c, 1.8, 16, 2);
+    const fillPoint = new THREE.PointLight(0xf0b44c, 2.0, 18, 2);
     fillPoint.position.set(0, 0.5, 2.4);
     scene.add(fillPoint);
+
+    const tealBounce = new THREE.PointLight(0x2dd4bf, 1.65, 20, 2);
+    tealBounce.position.set(-4.5, -1.8, 3.2);
+    scene.add(tealBounce);
 
     // Composite 3D Sculpture
     const maxAniso = renderer.capabilities.getMaxAnisotropy();

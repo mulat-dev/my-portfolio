@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   z-index: 50;
-  background: rgba(9, 9, 11, 0.9);
+  background: rgba(11, 19, 34, 0.88);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -112,7 +112,7 @@
   display: none;
   flex-direction: column;
   padding: 1rem 1.5rem 1.5rem;
-  background: rgba(11, 12, 16, 0.98);
+  background: rgba(12, 21, 38, 0.97);
   border-top: 1px solid var(--border-hairline);
   gap: 0.25rem;
 }

@@ -3,9 +3,9 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaExternalLinkAlt,
-  FaExpandAlt,
   FaTimes,
 } from 'react-icons/fa';
+import ProjectRing3D from './ProjectRing3D';
 import sheqleeImg from '../assets/images/project_sheqlee_workspace_1797962346796.jpg';
 import maamImg from '../assets/images/project_maam_anbessa_food_1797962346694.jpg';
 import zemaImg from '../assets/images/project_zemaconnect_music_1797962348862.jpg';
@@ -20,7 +20,7 @@ const PROJECTS = [
     category: 'E-commerce',
     year: '2025',
     summary:
-      'A curated multi-brand perfume e-commerce storefront developed as part of the Arrowstack Virtual Internship Program.',
+      'A curated multi-brand perfume storefront built during the Arrowstack Virtual Internship Program.',
     details:
       'Designed around editorial fragrance photography, responsive catalog filtering, product storytelling, and a streamlined mobile checkout journey.',
     tech: ['E-commerce', 'Responsive Design', 'Frontend UI'],
@@ -35,7 +35,7 @@ const PROJECTS = [
     category: 'Web Apps',
     year: '2024',
     summary:
-      'A freelancer and client-based platform connecting digital professionals with growing businesses.',
+      'A freelancer and client platform connecting digital professionals with growing businesses.',
     details:
       'Built modular React views, role-based dashboards, and streamlined project matching workflows backed by Node.js and MongoDB.',
     tech: ['React', 'Node.js', 'MongoDB'],
@@ -50,7 +50,7 @@ const PROJECTS = [
     category: 'E-commerce',
     year: '2024',
     summary:
-      'A restaurant showcase and food delivery website featuring an interactive online ordering system.',
+      'A restaurant showcase and food delivery website with an interactive online ordering flow.',
     details:
       'Crafted warm visual menu cards, fast dish browsing, and an accessible ordering flow optimized for both desktop and mobile diners.',
     tech: ['HTML5', 'CSS3', 'JavaScript'],
@@ -65,7 +65,7 @@ const PROJECTS = [
     category: 'Community',
     year: '2025',
     summary:
-      'A collaborative platform built for emerging musicians to share stems, demos, and connect across scenes.',
+      'A collaborative platform for emerging musicians to share stems, demos, and connect.',
     details:
       'Combines clean track discovery feeds, Firebase-backed user profiles, and lightweight community collaboration flows.',
     tech: ['React', 'Firebase', 'Tailwind CSS'],
@@ -77,24 +77,10 @@ const PROJECTS = [
 
 const FILTERS = ['All', 'E-commerce', 'Web Apps', 'Community'];
 
-function getRadiusForWidth(w) {
-  if (w < 540) return 215;
-  if (w < 860) return 310;
-  if (w < 1160) return 380;
-  return 420;
-}
-
 const Projects = () => {
   const [activeFilter, setActiveFilter] = useState('All');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [rotationDeg, setRotationDeg] = useState(0);
   const [selected, setSelected] = useState(null);
-  const [radius, setRadius] = useState(() =>
-    typeof window === 'undefined' ? 420 : getRadiusForWidth(window.innerWidth)
-  );
-  const [isDragging, setIsDragging] = useState(false);
-
-  const dragRef = useRef({ active: false, startX: 0, startRot: 0, moved: false });
   const stageRef = useRef(null);
 
   const visibleProjects = useMemo(
@@ -106,38 +92,22 @@ const Projects = () => {
   );
 
   const count = visibleProjects.length;
-  const stepDeg = count > 1 ? 360 / count : 0;
 
-  useEffect(() => {
-    const onResize = () => setRadius(getRadiusForWidth(window.innerWidth));
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  // Reset ring angle smoothly when category filter changes
   const handleFilterChange = (category) => {
     setActiveFilter(category);
     setActiveIndex(0);
-    setRotationDeg(0);
   };
 
-  // Rotate shortest-path angle to bring targetIndex to the front (0 deg)
   const goToIndex = useCallback(
     (targetIdx) => {
       if (count <= 1) {
         setActiveIndex(0);
-        setRotationDeg(0);
         return;
       }
       const wrapped = ((targetIdx % count) + count) % count;
-      const desiredMod = -wrapped * stepDeg;
-      setRotationDeg((prev) => {
-        const diff = ((desiredMod - prev + 540) % 360) - 180;
-        return prev + diff;
-      });
       setActiveIndex(wrapped);
     },
-    [count, stepDeg]
+    [count]
   );
 
   const handleStep = useCallback(
@@ -147,47 +117,6 @@ const Projects = () => {
     [activeIndex, goToIndex]
   );
 
-  // Pointer drag rotation on the 3D stage
-  const handlePointerDown = (e) => {
-    if (count <= 1 || e.target.closest('a, button')) return;
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startRot: rotationDeg,
-      moved: false,
-    };
-    setIsDragging(true);
-  };
-
-  const handlePointerMove = (e) => {
-    if (!dragRef.current.active) return;
-    const dx = e.clientX - dragRef.current.startX;
-    if (Math.abs(dx) > 6) dragRef.current.moved = true;
-    setRotationDeg(dragRef.current.startRot + dx * 0.28);
-  };
-
-  const handlePointerUp = () => {
-    if (!dragRef.current.active) return;
-    dragRef.current.active = false;
-    setIsDragging(false);
-
-    if (dragRef.current.moved && count > 1) {
-      const snappedIdx = Math.round(-rotationDeg / stepDeg);
-      goToIndex(snappedIdx);
-    }
-  };
-
-  // Clicking a card: spin to it if side/back; open preview if already front
-  const handleCardClick = (idx, project) => {
-    if (dragRef.current.moved) return;
-    if (idx !== activeIndex) {
-      goToIndex(idx);
-      return;
-    }
-    setSelected(project);
-  };
-
-  // Keyboard navigation for carousel & Escape for lightbox
   useEffect(() => {
     const onKeyDown = (e) => {
       if (selected) {
@@ -217,8 +146,6 @@ const Projects = () => {
     };
   }, [selected]);
 
-  const activeProject = visibleProjects[activeIndex] || visibleProjects[0];
-
   return (
     <section id="projects" className="section-shell projects-section">
       <div className="section-inner">
@@ -227,7 +154,7 @@ const Projects = () => {
             <span className="section-kicker">02. Selected Work</span>
             <h2 className="section-title">Featured Projects</h2>
             <p className="section-lead">
-              Click any orbiting card or drag to rotate the 3D carousel straight to the project you want to inspect.
+              Each project has its own hollow 3D ring on the Saturn orbit — hover or drag any ring to see all of its sides.
             </p>
           </div>
 
@@ -247,100 +174,20 @@ const Projects = () => {
           </div>
         </div>
 
-        {/* 3D Circular Carousel Stage */}
-        <div
-          ref={stageRef}
-          className={`carousel3d-viewport ${isDragging ? 'dragging' : ''}`}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-        >
-          <div className="carousel3d-floor-ring" aria-hidden="true" />
-
-          <div className="carousel3d-perspective">
-            <div
-              className="carousel3d-ring"
-              style={{
-                transform: `translateZ(${count > 1 ? -radius * 0.65 : 0}px) rotateX(-4deg) rotateY(${rotationDeg}deg)`,
-                transition: isDragging ? 'none' : 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-            >
-              {visibleProjects.map((project, idx) => {
-                const angle = idx * stepDeg;
-                const isActive = idx === activeIndex;
-                const rad = ((angle + rotationDeg) * Math.PI) / 180;
-                const facing = Math.cos(rad); // 1 = front, -1 = back
-                const opacity = count === 1 ? 1 : Math.max(0.32, 0.45 + facing * 0.55);
-
-                return (
-                  <div
-                    key={project.id}
-                    className={`carousel3d-slot ${isActive ? 'is-active' : ''}`}
-                    style={{
-                      transform:
-                        count > 1
-                          ? `rotateY(${angle}deg) translateZ(${radius}px)`
-                          : 'translateZ(0px)',
-                      opacity,
-                      zIndex: Math.round((facing + 1) * 10),
-                    }}
-                  >
-                    <article
-                      className="carousel3d-card"
-                      onClick={() => handleCardClick(idx, project)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={
-                        isActive
-                          ? `Open ${project.title} details`
-                          : `Rotate carousel to ${project.title}`
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleCardClick(idx, project);
-                        }
-                      }}
-                    >
-                      <div className="carousel3d-media">
-                        <img
-                          src={project.image}
-                          alt={project.title}
-                          draggable="false"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div className="carousel3d-media-scrim" aria-hidden="true" />
-                        {isActive && (
-                          <span className="carousel3d-inspect-icon" aria-hidden="true">
-                            <FaExpandAlt />
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="carousel3d-body">
-                        <div className="project-meta-row tabular">
-                          <span>{project.index}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{project.category}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{project.status}</span>
-                        </div>
-                        <h3 className="carousel3d-title">{project.title}</h3>
-                      </div>
-                    </article>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        {/* Interactive Thick Hollow 3D Cylindrical Ring */}
+        <div ref={stageRef} className="ring3d-stage">
+          <ProjectRing3D
+            projects={visibleProjects}
+            activeIndex={activeIndex}
+            onSelectIndex={goToIndex}
+            onOpenProject={setSelected}
+          />
 
           {count > 1 && (
             <>
               <button
                 type="button"
-                className="carousel3d-arrow prev"
+                className="saturn-arrow prev"
                 onClick={() => handleStep(-1)}
                 aria-label="Previous project"
               >
@@ -348,7 +195,7 @@ const Projects = () => {
               </button>
               <button
                 type="button"
-                className="carousel3d-arrow next"
+                className="saturn-arrow next"
                 onClick={() => handleStep(1)}
                 aria-label="Next project"
               >
@@ -358,78 +205,24 @@ const Projects = () => {
           )}
         </div>
 
-        {/* Active Project Readout + Direct Selector Track */}
-        {activeProject && (
-          <div className="carousel3d-spotlight">
-            <div className="spotlight-info">
-              <div className="project-meta-row tabular">
-                <span>{activeProject.index}</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeProject.category}</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeProject.year}</span>
-                <span aria-hidden="true">·</span>
-                <span>{activeProject.status}</span>
-              </div>
-              <h3 className="spotlight-title">{activeProject.title}</h3>
-              <p className="spotlight-desc">{activeProject.summary}</p>
-              <p className="spotlight-tech">
-                {activeProject.tech.map((t, idx) => (
-                  <React.Fragment key={t}>
-                    {idx > 0 && <span aria-hidden="true">·</span>}
-                    <span>{t}</span>
-                  </React.Fragment>
-                ))}
-              </p>
-            </div>
+        <p className="ring3d-hint">
+          Hover or drag any ring to inspect all sides · Drag background to rotate orbit · Click active ring for details
+        </p>
 
-            <div className="spotlight-actions">
-              {activeProject.link ? (
-                <a
-                  href={activeProject.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                >
-                  <span>Visit Live Site</span>
-                  <FaExternalLinkAlt aria-hidden="true" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => setSelected(activeProject)}
-                >
-                  <span>View Details</span>
-                  <FaExpandAlt aria-hidden="true" />
-                </button>
-              )}
-              {activeProject.link && (
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setSelected(activeProject)}
-                >
-                  Case Notes
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
+        {/* Minimal unboxed index strip */}
         {count > 1 && (
-          <div className="carousel3d-index-bar" role="tablist" aria-label="Jump to project">
+          <div className="saturn-dots" role="tablist" aria-label="Select project">
             {visibleProjects.map((project, idx) => (
               <button
                 key={project.id}
                 type="button"
                 role="tab"
                 aria-selected={idx === activeIndex}
-                className={`carousel3d-index-btn tabular ${idx === activeIndex ? 'active' : ''}`}
+                aria-label={`Jump to ${project.title}`}
+                className={`saturn-dot-btn tabular ${idx === activeIndex ? 'active' : ''}`}
                 onClick={() => goToIndex(idx)}
               >
-                <span className="idx-num">{project.index}</span>
-                <span className="idx-name">{project.title}</span>
+                {project.index}
               </button>
             ))}
           </div>
