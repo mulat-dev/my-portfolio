@@ -1,9 +1,14 @@
 .animatic-stage-bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  transform: translateZ(0);
   background:
     radial-gradient(ellipse 80% 55% at 15% 18%, rgba(28, 78, 118, 0.45) 0%, transparent 62%),
     radial-gradient(ellipse 65% 50% at 85% 24%, rgba(78, 42, 112, 0.4) 0%, transparent 58%),

@@ -34,8 +34,8 @@
 @media (max-width: 820px) {
   .scroll-btn {
     right: 12px;
-    bottom: 72px;
-    width: 40px;
-    height: 40px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    width: 42px;
+    height: 42px;
   }
 }

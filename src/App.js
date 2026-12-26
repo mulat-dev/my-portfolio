@@ -12,7 +12,9 @@ import Footer from './components/footer';
 import ScrollToTopButton from './components/ScrollToTopButton';
 
 function App() {
-  const [dockOpen, setDockOpen] = useState(true);
+  const [dockOpen, setDockOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 768 : true
+  );
   const [isPlaying, setIsPlaying] = useState(true);
   const [explode, setExplode] = useState(0);
   const [finish, setFinish] = useState('gold');
@@ -24,6 +26,7 @@ function App() {
     if (prefersReduced) return undefined;
 
     const onPointerMove = (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
       if (!spotlightRef.current) return;
       spotlightRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
     };

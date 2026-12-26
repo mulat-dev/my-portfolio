@@ -24,7 +24,13 @@
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   overflow-x: auto;
+  scrollbar-width: none;
   max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-tab {
@@ -95,6 +101,8 @@
   letter-spacing: 0.02em;
   color: var(--text-muted);
   margin-top: 0.25rem;
+  padding: 0 0.5rem;
+  line-height: 1.5;
 }
 
 .saturn-arrow {
@@ -187,7 +195,9 @@
   width: 100%;
   max-width: 960px;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface-solid);
@@ -297,17 +307,37 @@
     align-items: flex-start;
   }
 
+  .filter-tabs {
+    width: 100%;
+  }
+
   .filter-tab {
     min-height: 44px;
+    padding: 0.45rem 0.78rem;
   }
 
   .ring3d-stage {
-    height: 340px;
+    height: 310px;
   }
 
   .saturn-arrow {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
+    top: auto;
+    bottom: 0.35rem;
+    transform: none;
+  }
+
+  .saturn-arrow.prev {
+    left: 0.25rem;
+  }
+
+  .saturn-arrow.next {
+    right: 0.25rem;
+  }
+
+  .ring3d-hint {
+    font-size: 0.68rem;
   }
 
   .saturn-dot-btn {
@@ -315,8 +345,21 @@
     padding: 0.35rem 0.5rem;
   }
 
+  .lightbox-overlay {
+    padding: 0.75rem;
+  }
+
+  .lightbox-media {
+    min-height: 200px;
+    max-height: 36dvh;
+  }
+
   .lightbox-content {
-    padding: 1.5rem 1.25rem;
+    padding: 1.35rem 1.15rem;
+  }
+
+  .lightbox-title {
+    font-size: 1.4rem;
   }
 }
 

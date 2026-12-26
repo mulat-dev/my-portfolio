@@ -8,7 +8,8 @@ const TiltFrame3D = ({ children, className = '', maxTilt = 9, glare = true }) =>
   const handleMove = (e) => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse)').matches) return;
     const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;

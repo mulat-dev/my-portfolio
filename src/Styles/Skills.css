@@ -8,8 +8,14 @@
   gap: 1.75rem;
 }
 
+.skills-layout > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .skills-panel-wrap {
   border-radius: var(--radius-lg);
+  min-width: 0;
 }
 
 .skills-panel {

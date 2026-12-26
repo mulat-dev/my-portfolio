@@ -37,6 +37,8 @@ html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -56,6 +58,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-x: clip;
+  width: 100%;
+}
+
+@media (max-width: 1024px), (hover: none) {
+  body {
+    /* Fixed background gradients cause flashing and scroll jank on mobile GPUs */
+    background-attachment: scroll;
+  }
 }
 
 img {
@@ -99,6 +110,10 @@ p {
 .app-shell {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
   background-color: transparent;
 }
 
@@ -131,7 +146,7 @@ p {
 .app-foreground {
   position: relative;
   z-index: 10;
-  padding-bottom: 5.5rem;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .section-shell {
@@ -187,6 +202,8 @@ p {
 /* Shared 3D Tilt wrapper */
 .tilt-frame {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   transform-style: preserve-3d;
   will-change: transform;
   transition: transform 180ms var(--ease-settle);
@@ -204,6 +221,18 @@ p {
 
 .tilt-frame:hover .tilt-sheen {
   opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .tilt-frame {
+    transform: none !important;
+    transform-style: flat;
+    will-change: auto;
+  }
+
+  .tilt-sheen {
+    display: none;
+  }
 }
 
 /* Buttons */
@@ -258,7 +287,11 @@ p {
 
 @media (max-width: 768px) {
   .section-shell {
-    padding: 4.5rem 1.15rem;
+    padding: 3.75rem 1.1rem;
+  }
+
+  .section-head {
+    margin-bottom: 2rem;
   }
 
   .btn-primary,

@@ -75,14 +75,21 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
     if (!container) return undefined;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const isCompactViewport = window.innerWidth <= 820 || isCoarsePointer;
     const isSoftwareGl = detectSoftwareGl();
+    const disableShadows = isSoftwareGl || isCompactViewport;
+    const maxPixelRatio = isSoftwareGl ? 1 : isCompactViewport ? 1.5 : 2;
+
+    let lastWidth = Math.max(1, container.clientWidth || window.innerWidth);
+    let lastHeight = Math.max(1, container.clientHeight || window.innerHeight);
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         alpha: false,
-        powerPreference: 'high-performance',
+        powerPreference: isCompactViewport ? 'default' : 'high-performance',
       });
     } catch {
       setWebglFailed(true);
@@ -92,10 +99,10 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    renderer.shadowMap.enabled = !disableShadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(lastWidth, lastHeight);
 
     container.appendChild(renderer.domElement);
 
@@ -123,7 +130,7 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
     // Camera
     const camera = new THREE.PerspectiveCamera(
       42,
-      window.innerWidth / window.innerHeight,
+      lastWidth / lastHeight,
       0.1,
       80
     );
@@ -137,7 +144,7 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
 
     const keyLight = new THREE.DirectionalLight(0xffe0ad, 2.35);
     keyLight.position.set(6, 8, 7);
-    if (!isSoftwareGl) {
+    if (!disableShadows) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
@@ -175,15 +182,20 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
 
     // Event listeners
     const onResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      // Skip tiny height-only resizes caused by mobile browser URL bars animating
+      if (w === lastWidth && Math.abs(h - lastHeight) < 140) return;
+      lastWidth = w;
+      lastHeight = h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     };
 
     const onPointerMove = (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
       stateRef.current.pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
       stateRef.current.pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
     };
@@ -271,16 +283,18 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
       const b1 = CAMERA_BEATS[i1];
 
       // Subtle mouse parallax offset
-      const px = prefersReducedMotion ? 0 : st.pointerX * 0.55;
-      const py = prefersReducedMotion ? 0 : -st.pointerY * 0.35;
+      const px = prefersReducedMotion || isCoarsePointer ? 0 : st.pointerX * 0.55;
+      const py = prefersReducedMotion || isCoarsePointer ? 0 : -st.pointerY * 0.35;
+      const isPortrait = camera.aspect < 0.9;
+      const distBoost = isPortrait ? 1.28 : 1;
 
       _targetPos.set(
-        THREE.MathUtils.lerp(b0.pos[0], b1.pos[0], frac) + px,
+        THREE.MathUtils.lerp(b0.pos[0], b1.pos[0], frac) * (isPortrait ? 0.5 : 1) + px,
         THREE.MathUtils.lerp(b0.pos[1], b1.pos[1], frac) + py,
-        THREE.MathUtils.lerp(b0.pos[2], b1.pos[2], frac)
+        THREE.MathUtils.lerp(b0.pos[2], b1.pos[2], frac) * distBoost
       );
       _targetLook.set(
-        THREE.MathUtils.lerp(b0.target[0], b1.target[0], frac),
+        THREE.MathUtils.lerp(b0.target[0], b1.target[0], frac) * (isPortrait ? 0.25 : 1),
         THREE.MathUtils.lerp(b0.target[1], b1.target[1], frac),
         THREE.MathUtils.lerp(b0.target[2], b1.target[2], frac)
       );

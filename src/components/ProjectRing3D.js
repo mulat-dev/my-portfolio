@@ -46,16 +46,20 @@ const ProjectRing3D = ({
     const container = mountRef.current;
     if (!container) return undefined;
 
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const isCompactViewport = window.innerWidth <= 820 || isCoarsePointer;
     const isSoftwareGl = detectSoftwareGl();
-    const width = Math.max(300, container.clientWidth);
-    const height = Math.max(320, container.clientHeight);
+    const disableShadows = isSoftwareGl || isCompactViewport;
+    const maxPixelRatio = isSoftwareGl ? 1 : isCompactViewport ? 1.5 : 2;
+    let width = Math.max(260, container.clientWidth);
+    let height = Math.max(280, container.clientHeight);
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isCompactViewport ? 'default' : 'high-performance',
       });
     } catch {
       setWebglFailed(true);
@@ -65,8 +69,8 @@ const ProjectRing3D = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    renderer.shadowMap.enabled = !disableShadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
@@ -91,9 +95,9 @@ const ProjectRing3D = ({
     const computeCamera = (w, h) => {
       const aspect = w / h;
       const isSingle = projects.length === 1;
-      const baseZ = isSingle ? 5.6 : 10.8;
+      const baseZ = isSingle ? 5.8 : 10.8;
       const baseY = isSingle ? 1.15 : 1.75;
-      const distScale = aspect < 1.35 ? Math.min(1.65, 1.35 / Math.max(0.7, aspect)) : 1;
+      const distScale = aspect < 1.35 ? Math.min(1.95, 1.42 / Math.max(0.65, aspect)) : 1;
       camera.position.set(0, baseY * distScale, baseZ * distScale);
       camera.lookAt(0, isSingle ? 0 : -0.05, 0);
       camera.aspect = aspect;
@@ -107,7 +111,7 @@ const ProjectRing3D = ({
 
     const keyLight = new THREE.DirectionalLight(0xffe1b5, 2.45);
     keyLight.position.set(5, 9, 8);
-    if (!isSoftwareGl) {
+    if (!disableShadows) {
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
@@ -179,7 +183,8 @@ const ProjectRing3D = ({
 
     const dom = renderer.domElement;
     dom.style.cursor = 'grab';
-    dom.style.touchAction = 'none';
+    // Allow natural vertical page scrolling on mobile while keeping horizontal drag for the orbit
+    dom.style.touchAction = 'pan-y';
 
     const onPointerEnter = () => {
       isPointerInside = true;
@@ -314,11 +319,14 @@ const ProjectRing3D = ({
     dom.addEventListener('pointercancel', onPointerUp);
 
     const onResize = () => {
-      const w = Math.max(300, container.clientWidth);
-      const h = Math.max(320, container.clientHeight);
+      const w = Math.max(260, container.clientWidth);
+      const h = Math.max(280, container.clientHeight);
+      if (w === width && Math.abs(h - height) < 100) return;
+      width = w;
+      height = h;
       computeCamera(w, h);
       renderer.setSize(w, h);
-      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     };
     window.addEventListener('resize', onResize);
 
