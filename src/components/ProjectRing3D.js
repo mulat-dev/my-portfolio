@@ -95,9 +95,9 @@ const ProjectRing3D = ({
     const computeCamera = (w, h) => {
       const aspect = w / h;
       const isSingle = projects.length === 1;
-      const baseZ = isSingle ? 5.8 : 10.8;
-      const baseY = isSingle ? 1.15 : 1.75;
-      const distScale = aspect < 1.35 ? Math.min(1.95, 1.42 / Math.max(0.65, aspect)) : 1;
+      const baseZ = isSingle ? 7.6 : 11.8;
+      const baseY = isSingle ? 1.5 : 2.15;
+      const distScale = aspect < 1.35 ? Math.min(2.15, 1.5 / Math.max(0.62, aspect)) : 1;
       camera.position.set(0, baseY * distScale, baseZ * distScale);
       camera.lookAt(0, isSingle ? 0 : -0.05, 0);
       camera.aspect = aspect;

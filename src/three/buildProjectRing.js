@@ -156,12 +156,12 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
   const trackMat = (m) => { disposables.materials.push(m); return m; };
   const trackTex = (t) => { disposables.textures.push(t); return t; };
 
-  // Thick hollow cylinder proportions matching user's reference washer/drum
-  const outerR = 1.48;
-  const innerR = 0.88;
-  const height = 1.08;
+  // Thick hollow cylinder proportions sized large for bold visual presence
+  const outerR = 2.15;
+  const innerR = 1.28;
+  const height = 1.56;
   const halfH = height / 2;
-  const bevel = 0.055;
+  const bevel = 0.08;
 
   // Shared drum geometry & trim rings across all individual project circles
   const profile = [
@@ -177,8 +177,8 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
   ];
   const drumGeo = trackGeo(new THREE.LatheGeometry(profile, 72));
   const rimGeo = trackGeo(new THREE.RingGeometry(innerR + bevel, outerR - bevel, 72));
-  const outerTrimGeo = trackGeo(new THREE.TorusGeometry(outerR - 0.02, 0.018, 10, 72));
-  const innerTrimGeo = trackGeo(new THREE.TorusGeometry(innerR + 0.02, 0.016, 10, 72));
+  const outerTrimGeo = trackGeo(new THREE.TorusGeometry(outerR - 0.028, 0.024, 10, 72));
+  const innerTrimGeo = trackGeo(new THREE.TorusGeometry(innerR + 0.028, 0.022, 10, 72));
 
   // Curved outer & inner wall half-band geometries (placed front & back so 360° spin looks complete!)
   const panelHeight = height * 0.8;
@@ -235,12 +235,12 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
   }));
 
   const count = Math.max(1, projects.length);
-  const orbitRadius = count === 1 ? 0 : count === 2 ? 2.85 : 3.55;
+  const orbitRadius = count === 1 ? 0 : count === 2 ? 3.8 : 4.65;
   const stepAngle = (Math.PI * 2) / count;
 
   // Saturn planetary orbital rings framing all individual project hollow rings
   if (count > 1) {
-    const bandGeo = trackGeo(new THREE.RingGeometry(orbitRadius - 0.55, orbitRadius + 0.55, 96));
+    const bandGeo = trackGeo(new THREE.RingGeometry(orbitRadius - 0.78, orbitRadius + 0.78, 96));
     const bandMat = trackMat(new THREE.MeshBasicMaterial({
       color: 0xe5a93c,
       transparent: true,
@@ -252,8 +252,8 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
     saturnBand.rotation.x = Math.PI / 2;
     orbitGroup.add(saturnBand);
 
-    const innerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius - 0.56, 0.012, 8, 96));
-    const outerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 0.56, 0.016, 8, 96));
+    const innerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius - 0.79, 0.014, 8, 96));
+    const outerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 0.79, 0.018, 8, 96));
     [innerWireGeo, outerWireGeo].forEach((geo) => {
       const wire = new THREE.Mesh(geo, goldTrimMat);
       wire.rotation.x = Math.PI / 2;
@@ -261,7 +261,7 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
     });
 
     // Subtle hairline guide ring slightly larger
-    const haloGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 1.05, 0.008, 8, 96));
+    const haloGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 1.38, 0.01, 8, 96));
     const haloMat = trackMat(new THREE.MeshBasicMaterial({
       color: 0x8ab4f8,
       transparent: true,
@@ -454,7 +454,7 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
       curRotY: 0,
       targetRotX: 0,
       targetRotY: 0,
-      curScale: count === 1 ? 1.28 : idx === 0 ? 1.08 : 0.78,
+      curScale: count === 1 ? 1.32 : idx === 0 ? 1.2 : 0.86,
     });
   });
 
@@ -464,7 +464,7 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
       const isActive = entry.idx === activeIndex;
       const isSpinning = entry.idx === isSpinningIdx;
 
-      const baseScale = count === 1 ? 1.28 : isActive ? 1.12 : isHovered ? 0.92 : 0.74;
+      const baseScale = count === 1 ? 1.32 : isActive ? 1.22 : isHovered ? 1.0 : 0.84;
       entry.curScale = THREE.MathUtils.damp(entry.curScale, baseScale, 5.5, delta);
       entry.slotGroup.scale.setScalar(entry.curScale);
 
