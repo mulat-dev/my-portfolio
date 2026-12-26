@@ -317,14 +317,14 @@
   }
 
   .ring3d-stage {
-    height: 380px;
+    height: 300px;
   }
 
   .saturn-arrow {
     width: 40px;
     height: 40px;
     top: auto;
-    bottom: 0.35rem;
+    bottom: 0;
     transform: none;
   }
 

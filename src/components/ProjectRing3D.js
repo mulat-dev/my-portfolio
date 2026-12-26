@@ -93,16 +93,34 @@ const ProjectRing3D = ({
 
     const camera = new THREE.PerspectiveCamera(22, width / height, 0.1, 120);
     const computeCamera = (w, h) => {
-      const aspect = w / h;
+      const aspect = Math.max(0.5, w / Math.max(1, h));
       const count = projects.length;
       const isSingle = count === 1;
-      // Zoomed-out telephoto lens with extra lower headroom so the bottom mirror reflection fits cleanly
-      const baseZ = isSingle ? 17.5 : count >= 6 ? 32.5 : count === 5 ? 28.8 : 25.2;
-      const baseY = isSingle ? 3.8 : count >= 6 ? 7.2 : count === 5 ? 6.4 : 5.6;
-      const refAspect = count >= 6 ? 2.15 : count === 5 ? 2.05 : 1.92;
-      const distScale = aspect < refAspect ? Math.min(2.4, refAspect / Math.max(0.65, aspect)) : 1;
-      camera.position.set(0, baseY * distScale, baseZ * distScale);
-      camera.lookAt(0, isSingle ? -0.65 : -0.95, 0);
+      const tanHalfV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+
+      // Approximate horizontal half-span of the ring cluster including outer drum radius
+      const clusterHalfW = isSingle
+        ? 3.6
+        : count === 2
+          ? 6.4
+          : count <= 4
+            ? 7.5
+            : count === 5
+              ? 8.1
+              : 8.4;
+      // Vertical half-span covering upper ring rim down through bottom mirror reflection
+      const clusterHalfH = isSingle ? 3.2 : 4.7;
+
+      const isCompact = aspect < 1.35;
+      const fillW = isCompact ? 0.92 : 0.86;
+      const fillH = isCompact ? 0.84 : 0.8;
+
+      const zForWidth = clusterHalfW / (tanHalfV * aspect * fillW);
+      const zForHeight = clusterHalfH / (tanHalfV * fillH);
+      const dist = Math.max(zForWidth, zForHeight);
+
+      camera.position.set(0, dist * 0.22, dist);
+      camera.lookAt(0, isSingle ? -0.45 : -0.78, 0);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
     };
