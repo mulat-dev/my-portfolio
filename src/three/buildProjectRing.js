@@ -138,10 +138,11 @@ function makeSingleRimTexture(project, isTop, maxAnisotropy) {
   return tex;
 }
 
-export function buildProjectRingsOrbit({ projects, maxAnisotropy }) {
+export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = false }) {
   const root = new THREE.Group();
   const orbitGroup = new THREE.Group();
   root.add(orbitGroup);
+  const effectiveAniso = isLowPower ? Math.min(2, maxAnisotropy || 1) : Math.min(8, maxAnisotropy || 1);
 
   let isDisposed = false;
 
@@ -222,10 +223,10 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy }) {
   // Dimensions for canvas texture matching the curved wall aspect ratio
   const outerArcLen = (outerR + 0.014) * panelArc;
   const innerArcLen = (innerR - 0.012) * panelArc;
-  const outerW = 1024;
-  const outerH = Math.max(224, Math.round(outerW * (panelHeight / outerArcLen)));
-  const innerW = 1024;
-  const innerH = Math.max(256, Math.round(innerW * (panelHeight / innerArcLen)));
+  const outerW = isLowPower ? 512 : 1024;
+  const outerH = Math.max(160, Math.round(outerW * (panelHeight / outerArcLen)));
+  const innerW = isLowPower ? 512 : 1024;
+  const innerH = Math.max(160, Math.round(innerW * (panelHeight / innerArcLen)));
 
   const goldTrimMat = trackMat(new THREE.MeshStandardMaterial({
     color: 0xe5a93c,
@@ -301,23 +302,33 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy }) {
     interactiveMeshes.push(hitProxy);
 
     // Distinct warm metallic drum finish
-    const drumMat = trackMat(new THREE.MeshPhysicalMaterial({
-      color: 0x5c361d,
-      metalness: 0.58,
-      roughness: 0.34,
-      clearcoat: 0.52,
-      clearcoatRoughness: 0.24,
-      emissive: 0x3b1f0d,
-      emissiveIntensity: 0.24,
-    }));
+    const drumMat = trackMat(
+      isLowPower
+        ? new THREE.MeshStandardMaterial({
+            color: 0x5c361d,
+            metalness: 0.56,
+            roughness: 0.34,
+            emissive: 0x3b1f0d,
+            emissiveIntensity: 0.24,
+          })
+        : new THREE.MeshPhysicalMaterial({
+            color: 0x5c361d,
+            metalness: 0.58,
+            roughness: 0.34,
+            clearcoat: 0.52,
+            clearcoatRoughness: 0.24,
+            emissive: 0x3b1f0d,
+            emissiveIntensity: 0.24,
+          })
+    );
     const drumMesh = new THREE.Mesh(drumGeo, drumMat);
-    drumMesh.castShadow = true;
-    drumMesh.receiveShadow = true;
+    drumMesh.castShadow = !isLowPower;
+    drumMesh.receiveShadow = !isLowPower;
     spinnerGroup.add(drumMesh);
 
     // Engraved flat top & bottom annulus rims
-    const topTex = trackTex(makeSingleRimTexture(project, true, maxAnisotropy));
-    const bottomTex = trackTex(makeSingleRimTexture(project, false, maxAnisotropy));
+    const topTex = trackTex(makeSingleRimTexture(project, true, effectiveAniso));
+    const bottomTex = trackTex(makeSingleRimTexture(project, false, effectiveAniso));
 
     const topRimMat = trackMat(new THREE.MeshStandardMaterial({
       map: topTex,
@@ -369,12 +380,12 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy }) {
     const outerCanvas = makeProjectPanelCanvas(project, null, false, outerW, outerH);
     const outerTex = trackTex(new THREE.CanvasTexture(outerCanvas));
     outerTex.colorSpace = THREE.SRGBColorSpace;
-    outerTex.anisotropy = Math.min(8, maxAnisotropy || 1);
+    outerTex.anisotropy = effectiveAniso;
 
     const innerCanvas = makeProjectPanelCanvas(project, null, true, innerW, innerH);
     const innerTex = trackTex(new THREE.CanvasTexture(innerCanvas));
     innerTex.colorSpace = THREE.SRGBColorSpace;
-    innerTex.anisotropy = Math.min(8, maxAnisotropy || 1);
+    innerTex.anisotropy = effectiveAniso;
     // Flip horizontal UV on BackSide so inner wall text reads left-to-right through the hole
     innerTex.wrapS = THREE.RepeatWrapping;
     innerTex.repeat.x = -1;

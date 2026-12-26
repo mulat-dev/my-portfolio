@@ -169,9 +169,10 @@ function createContactShadowTexture() {
   return tex;
 }
 
-export function buildAnimaticSculpture({ isSoftwareGl, maxAnisotropy }) {
+export function buildAnimaticSculpture({ isSoftwareGl, isLowPower = false, maxAnisotropy }) {
   const root = new THREE.Group();
   const preset = FINISH_PRESETS.gold;
+  const lightweight = isSoftwareGl || isLowPower;
 
   const disposables = {
     geometries: [],
@@ -184,22 +185,38 @@ export function buildAnimaticSculpture({ isSoftwareGl, maxAnisotropy }) {
   const trackTex = (t) => { disposables.textures.push(t); return t; };
 
   // Materials with strong roughness & metalness contrast between adjacent parts
-  const outerMat = trackMat(new THREE.MeshPhysicalMaterial({
-    color: preset.outerColor,
-    metalness: preset.outerMetalness,
-    roughness: preset.outerRoughness,
-    clearcoat: 0.4,
-    clearcoatRoughness: 0.35,
-  }));
+  const outerMat = trackMat(
+    lightweight
+      ? new THREE.MeshStandardMaterial({
+          color: preset.outerColor,
+          metalness: preset.outerMetalness,
+          roughness: preset.outerRoughness,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: preset.outerColor,
+          metalness: preset.outerMetalness,
+          roughness: preset.outerRoughness,
+          clearcoat: 0.4,
+          clearcoatRoughness: 0.35,
+        })
+  );
 
-  const midMat = trackMat(new THREE.MeshPhysicalMaterial({
-    color: preset.midColor,
-    metalness: preset.midMetalness,
-    roughness: preset.midRoughness,
-    anisotropy: 0.7,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.2,
-  }));
+  const midMat = trackMat(
+    lightweight
+      ? new THREE.MeshStandardMaterial({
+          color: preset.midColor,
+          metalness: preset.midMetalness,
+          roughness: preset.midRoughness,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: preset.midColor,
+          metalness: preset.midMetalness,
+          roughness: preset.midRoughness,
+          anisotropy: 0.7,
+          clearcoat: 0.6,
+          clearcoatRoughness: 0.2,
+        })
+  );
 
   const matteTrimMat = trackMat(new THREE.MeshStandardMaterial({
     color: 0x15171e,
@@ -224,18 +241,28 @@ export function buildAnimaticSculpture({ isSoftwareGl, maxAnisotropy }) {
     roughness: 0.2,
   }));
 
-  const glassShellMat = trackMat(new THREE.MeshPhysicalMaterial({
-    color: 0xdce7ff,
-    metalness: 0,
-    roughness: 0.08,
-    transmission: isSoftwareGl ? 0 : 0.88,
-    transparent: true,
-    opacity: isSoftwareGl ? 0.26 : 0.9,
-    ior: 1.52,
-    thickness: 0.8,
-    clearcoat: 1.0,
-    depthWrite: false,
-  }));
+  // Avoid MeshPhysicalMaterial transmission on mobile/software GL — it triggers a second full-scene render pass every frame
+  const glassShellMat = trackMat(
+    lightweight
+      ? new THREE.MeshStandardMaterial({
+          color: 0xdce7ff,
+          metalness: 0.1,
+          roughness: 0.12,
+          transparent: true,
+          opacity: 0.24,
+          depthWrite: false,
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xdce7ff,
+          metalness: 0,
+          roughness: 0.08,
+          transparent: true,
+          opacity: 0.28,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08,
+          depthWrite: false,
+        })
+  );
 
   const plateFrameMat = trackMat(new THREE.MeshStandardMaterial({
     color: preset.plateColor,
@@ -500,7 +527,7 @@ export function buildAnimaticSculpture({ isSoftwareGl, maxAnisotropy }) {
   });
 
   // 8. Instanced Atmospheric Dust / Film Grain Bokeh Motes
-  const moteCount = 110;
+  const moteCount = lightweight ? 42 : 110;
   const moteGeo = trackGeo(new THREE.OctahedronGeometry(0.036, 0));
   const moteMat = trackMat(new THREE.MeshBasicMaterial({
     color: preset.emissive,
@@ -562,7 +589,15 @@ export function buildAnimaticSculpture({ isSoftwareGl, maxAnisotropy }) {
     });
   }
 
+  let lastElapsed = -1;
+  let lastExplode = -1;
+
   function update(elapsed, explodeAmt) {
+    const timeChanged = Math.abs(elapsed - lastElapsed) > 0.0005;
+    const explodeChanged = Math.abs(explodeAmt - lastExplode) > 0.0005;
+    if (!timeChanged && !explodeChanged) return;
+    lastElapsed = elapsed;
+    lastExplode = explodeAmt;
     // Gentle counter-rotating gimbal motion
     outerGroup.rotation.y = elapsed * 0.16;
     outerGroup.rotation.x = Math.sin(elapsed * 0.22) * 0.24 + 0.12;

@@ -15,7 +15,11 @@ function App() {
   const [dockOpen, setDockOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth > 768 : true
   );
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth > 768 && !window.matchMedia('(pointer: coarse)').matches
+      : true
+  );
   const [explode, setExplode] = useState(0);
   const [finish, setFinish] = useState('gold');
   const [activeBeatIndex, setActiveBeatIndex] = useState(0);

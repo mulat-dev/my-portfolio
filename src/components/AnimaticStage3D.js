@@ -35,6 +35,19 @@ function detectSoftwareGl() {
 const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScrollBeatChange }) => {
   const mountRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [isMobileDevice] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches
+      : false
+  );
+  // On mobile, skip mounting the fullscreen background WebGL canvas until the user explicitly presses Play
+  const [enableStage3D, setEnableStage3D] = useState(() => !isMobileDevice);
+
+  useEffect(() => {
+    if (isMobileDevice && isPlaying && !enableStage3D) {
+      setEnableStage3D(true);
+    }
+  }, [isMobileDevice, isPlaying, enableStage3D]);
 
   // Store mutable control values in refs so React updates never tear down WebGL
   const stateRef = useRef({
@@ -71,6 +84,7 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
   }, [onScrollBeatChange]);
 
   useEffect(() => {
+    if (!enableStage3D) return undefined;
     const container = mountRef.current;
     if (!container) return undefined;
 
@@ -173,7 +187,11 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
 
     // Composite 3D Sculpture
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const sculpture = buildAnimaticSculpture({ isSoftwareGl, maxAnisotropy: maxAniso });
+    const sculpture = buildAnimaticSculpture({
+      isSoftwareGl,
+      isLowPower: isCompactViewport,
+      maxAnisotropy: maxAniso,
+    });
     scene.add(sculpture.root);
 
     if (!isSoftwareGl) {
@@ -252,8 +270,19 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
       frameId = window.setTimeout(poll, 5);
     }
 
+    let pageHidden = document.hidden;
+    const onVisibilityChange = () => {
+      pageHidden = document.hidden;
+      if (!pageHidden) clock.getDelta();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     function tick() {
       if (disposed) return;
+      if (pageHidden) {
+        frameId = window.setTimeout(tick, 250);
+        return;
+      }
       const delta = Math.min(clock.getDelta(), 0.05);
       const st = stateRef.current;
 
@@ -326,6 +355,7 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       sculpture.dispose();
@@ -335,11 +365,11 @@ const AnimaticStage3D = ({ isPlaying, explode, finish, activeBeatIndex, onScroll
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [enableStage3D]);
 
   return (
     <div className="animatic-stage-bg" aria-hidden="true">
-      {webglFailed ? (
+      {webglFailed || !enableStage3D ? (
         <div className="animatic-stage-fallback" />
       ) : (
         <div ref={mountRef} className="animatic-stage-mount" />

@@ -134,7 +134,11 @@ const ProjectRing3D = ({
 
     // Build Saturn orbital path with one thick hollow 3D cylinder per project
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    const orbitSystem = buildProjectRingsOrbit({ projects, maxAnisotropy: maxAniso });
+    const orbitSystem = buildProjectRingsOrbit({
+      projects,
+      maxAnisotropy: maxAniso,
+      isLowPower: isCompactViewport,
+    });
     // Gentle classic Saturn tilt while keeping the hollow rings grounded and upright
     orbitSystem.root.rotation.z = -0.05;
     orbitSystem.root.rotation.x = 0.08;
@@ -264,6 +268,7 @@ const ProjectRing3D = ({
         return;
       }
 
+      if (isCoarsePointer || (e.pointerType && e.pointerType !== 'mouse')) return;
       const hitIdx = hitTest();
       hoverIdx = hitIdx;
       dom.style.cursor = hitIdx >= 0 ? 'pointer' : 'grab';
@@ -357,8 +362,33 @@ const ProjectRing3D = ({
       frameId = window.setTimeout(poll, 5);
     }
 
+    let isInView = true;
+    let observer = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isInView = Boolean(entry && entry.isIntersecting);
+          if (isInView) clock.getDelta();
+        },
+        { rootMargin: '120px 0px' }
+      );
+      observer.observe(container);
+    }
+
+    let pageHidden = document.hidden;
+    const onVisibilityChange = () => {
+      pageHidden = document.hidden;
+      if (!pageHidden) clock.getDelta();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     function tick() {
       if (disposed) return;
+      if (pageHidden || !isInView) {
+        frameId = window.setTimeout(tick, 220);
+        return;
+      }
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
       const now = performance.now();
@@ -429,6 +459,8 @@ const ProjectRing3D = ({
       disposed = true;
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
+      if (observer) observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
       dom.removeEventListener('pointerenter', onPointerEnter);
       dom.removeEventListener('pointerleave', onPointerLeave);
