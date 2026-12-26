@@ -10,6 +10,8 @@ import sheqleeImg from '../assets/images/project_sheqlee_workspace_1797962346796
 import maamImg from '../assets/images/project_maam_anbessa_food_1797962346694.jpg';
 import zemaImg from '../assets/images/project_zemaconnect_music_1797962348862.jpg';
 import phylariImg from '../Assets/phylari-scent.png';
+import gofundTigrayImg from '../assets/images/project_gofund_tigray_1798326640797.jpg';
+import nexPharmaImg from '../assets/images/project_nexpharma_1798326757587.jpg';
 import '../Styles/Projects.css';
 
 const PROJECTS = [
@@ -70,6 +72,36 @@ const PROJECTS = [
       'Combines clean track discovery feeds, Firebase-backed user profiles, and lightweight community collaboration flows.',
     tech: ['React', 'Firebase', 'Tailwind CSS'],
     image: zemaImg,
+    link: null,
+    status: 'In Development',
+  },
+  {
+    id: 'gofund-tigray',
+    index: '05',
+    title: 'GoFund Tigray',
+    category: 'Community',
+    year: '2025',
+    summary:
+      'A transparent community crowdfunding and relief donation platform dedicated to supporting recovery efforts in Tigray.',
+    details:
+      'Designed around clear campaign storytelling, real-time funding progress tracking, and accessible mobile-first contribution flows for donors worldwide.',
+    tech: ['React', 'Node.js', 'Tailwind CSS'],
+    image: gofundTigrayImg,
+    link: null,
+    status: 'In Development',
+  },
+  {
+    id: 'nexpharma',
+    index: '06',
+    title: 'NexPharma',
+    category: 'Web Apps',
+    year: '2025',
+    summary:
+      'A modern pharmaceutical inventory, prescription tracking, and pharmacy operations platform.',
+    details:
+      'Built to streamline stock monitoring, batch expiration alerts, supplier coordination, and fast counter lookup for pharmacies and healthcare teams.',
+    tech: ['React', 'Node.js', 'MongoDB'],
+    image: nexPharmaImg,
     link: null,
     status: 'In Development',
   },

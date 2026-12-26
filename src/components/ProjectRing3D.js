@@ -91,15 +91,18 @@ const ProjectRing3D = ({
     scene.environment = envTex;
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(22, width / height, 0.1, 120);
     const computeCamera = (w, h) => {
       const aspect = w / h;
-      const isSingle = projects.length === 1;
-      const baseZ = isSingle ? 7.6 : 11.8;
-      const baseY = isSingle ? 1.5 : 2.15;
-      const distScale = aspect < 1.35 ? Math.min(2.15, 1.5 / Math.max(0.62, aspect)) : 1;
+      const count = projects.length;
+      const isSingle = count === 1;
+      // Zoomed-out telephoto lens with extra lower headroom so the bottom mirror reflection fits cleanly
+      const baseZ = isSingle ? 17.5 : count >= 6 ? 32.5 : count === 5 ? 28.8 : 25.2;
+      const baseY = isSingle ? 3.8 : count >= 6 ? 7.2 : count === 5 ? 6.4 : 5.6;
+      const refAspect = count >= 6 ? 2.15 : count === 5 ? 2.05 : 1.92;
+      const distScale = aspect < refAspect ? Math.min(2.4, refAspect / Math.max(0.65, aspect)) : 1;
       camera.position.set(0, baseY * distScale, baseZ * distScale);
-      camera.lookAt(0, isSingle ? 0 : -0.05, 0);
+      camera.lookAt(0, isSingle ? -0.65 : -0.95, 0);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
     };
@@ -422,23 +425,29 @@ const ProjectRing3D = ({
           entry.curRotX = THREE.MathUtils.damp(entry.curRotX, entry.targetRotX, 6.0, delta);
           entry.curRotY = THREE.MathUtils.damp(entry.curRotY, entry.targetRotY, 6.0, delta);
         } else {
-          // Idle state: keep rings steady and upright showing their curved sides cleanly
-          const isActive = entry.idx === curActive;
+          // Completely static upright rest state until hovered, touched, or dragged
           const restX = 0;
-          const restY = isActive
-            ? Math.sin(elapsed * 0.32) * 0.14
-            : elapsed * 0.16 + entry.idx * 0.7;
+          const restY = 0;
 
           // Keep angle normalized when returning from free spin to avoid dizzy unwinding
           entry.targetRotX = restX;
-          entry.curRotX = THREE.MathUtils.damp(entry.curRotX, restX, 3.2, delta);
+          entry.curRotX = THREE.MathUtils.damp(entry.curRotX, restX, 4.0, delta);
+          if (Math.abs(entry.curRotX) < 0.001) entry.curRotX = 0;
           const diffY = ((((restY - entry.curRotY) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          entry.curRotY += diffY * Math.min(1, delta * 2.8);
+          entry.curRotY += diffY * Math.min(1, delta * 3.8);
+          if (Math.abs(diffY) < 0.001) entry.curRotY = 0;
           entry.targetRotY = entry.curRotY;
         }
 
         entry.spinnerGroup.rotation.x = entry.curRotX;
         entry.spinnerGroup.rotation.y = entry.curRotY;
+        if (entry.reflectionGroup) {
+          entry.reflectionGroup.rotation.set(
+            entry.isMirrorCopy ? -entry.curRotX : entry.curRotX,
+            entry.curRotY,
+            0
+          );
+        }
       });
 
       const spinningIdx = dragState.active && dragState.mode === 'ring' ? dragState.targetIdx : -1;

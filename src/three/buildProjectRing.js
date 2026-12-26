@@ -138,6 +138,25 @@ function makeSingleRimTexture(project, isTop, maxAnisotropy) {
   return tex;
 }
 
+function makeReflectionFadeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  // Canvas y=0 (v=1, top of cylinder) becomes the FAR bottom of the inverted mirror -> fade to 0
+  // Canvas y=128 (v=0, bottom of cylinder) sits RIGHT against the glossy floor -> crisp reflection
+  const grad = ctx.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, '#000000');
+  grad.addColorStop(0.28, '#161616');
+  grad.addColorStop(0.7, '#4d4d4d');
+  grad.addColorStop(1, '#858585');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = false }) {
   const root = new THREE.Group();
   const orbitGroup = new THREE.Group();
@@ -156,12 +175,12 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
   const trackMat = (m) => { disposables.materials.push(m); return m; };
   const trackTex = (t) => { disposables.textures.push(t); return t; };
 
-  // Thick hollow cylinder proportions sized large for bold visual presence
-  const outerR = 2.15;
-  const innerR = 1.28;
-  const height = 1.56;
+  // Extra-large bold hollow cylinder drum proportions
+  const outerR = 2.45;
+  const innerR = 1.42;
+  const height = 1.72;
   const halfH = height / 2;
-  const bevel = 0.08;
+  const bevel = 0.085;
 
   // Shared drum geometry & trim rings across all individual project circles
   const profile = [
@@ -235,33 +254,37 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
   }));
 
   const count = Math.max(1, projects.length);
-  const orbitRadius = count === 1 ? 0 : count === 2 ? 3.8 : 4.65;
+  const orbitRadius = count === 1 ? 0 : count === 2 ? 3.6 : count <= 4 ? 4.6 : count === 5 ? 5.35 : 6.15;
   const stepAngle = (Math.PI * 2) / count;
+  const trackY = -halfH - 0.16;
+  const reflectionFadeTex = trackTex(makeReflectionFadeTexture());
 
-  // Saturn planetary orbital rings framing all individual project hollow rings
+  // Saturn planetary orbital track resting cleanly underneath the rings so lines never cut through artwork
   if (count > 1) {
-    const bandGeo = trackGeo(new THREE.RingGeometry(orbitRadius - 0.78, orbitRadius + 0.78, 96));
+    const bandGeo = trackGeo(new THREE.RingGeometry(orbitRadius - 0.85, orbitRadius + 0.85, 96));
     const bandMat = trackMat(new THREE.MeshBasicMaterial({
       color: 0xe5a93c,
       transparent: true,
-      opacity: 0.11,
+      opacity: 0.09,
       side: THREE.DoubleSide,
       depthWrite: false,
     }));
     const saturnBand = new THREE.Mesh(bandGeo, bandMat);
     saturnBand.rotation.x = Math.PI / 2;
+    saturnBand.position.y = trackY;
     orbitGroup.add(saturnBand);
 
-    const innerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius - 0.79, 0.014, 8, 96));
-    const outerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 0.79, 0.018, 8, 96));
+    const innerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius - 0.86, 0.014, 8, 96));
+    const outerWireGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 0.86, 0.018, 8, 96));
     [innerWireGeo, outerWireGeo].forEach((geo) => {
       const wire = new THREE.Mesh(geo, goldTrimMat);
       wire.rotation.x = Math.PI / 2;
+      wire.position.y = trackY;
       orbitGroup.add(wire);
     });
 
     // Subtle hairline guide ring slightly larger
-    const haloGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 1.38, 0.01, 8, 96));
+    const haloGeo = trackGeo(new THREE.TorusGeometry(orbitRadius + 1.45, 0.012, 8, 96));
     const haloMat = trackMat(new THREE.MeshBasicMaterial({
       color: 0x8ab4f8,
       transparent: true,
@@ -269,6 +292,7 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
     }));
     const halo = new THREE.Mesh(haloGeo, haloMat);
     halo.rotation.x = Math.PI / 2;
+    halo.position.y = trackY - 0.04;
     orbitGroup.add(halo);
   }
 
@@ -440,11 +464,161 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
     };
     img.src = project.image;
 
+    // Glossy bottom mirror slot — renders a separate project when project.mirrorProject is provided,
+    // otherwise falls back to an exact inverted mirror reflection of the top ring.
+    const mirrorProj = project.mirrorProject || null;
+    const isMirrorCopy = !mirrorProj;
+    const reflectionGroup = new THREE.Group();
+    reflectionGroup.position.y = 2 * trackY;
+    reflectionGroup.scale.set(1, isMirrorCopy ? -1 : 1, 1);
+    slotGroup.add(reflectionGroup);
+
+    const mirrorSideOuter = isMirrorCopy ? THREE.BackSide : THREE.FrontSide;
+    const mirrorSideInner = isMirrorCopy ? THREE.FrontSide : THREE.BackSide;
+
+    let mOuterTex = outerTex;
+    let mInnerTex = innerTex;
+    let mBottomTex = bottomTex;
+
+    if (mirrorProj) {
+      const moCanvas = makeProjectPanelCanvas(mirrorProj, null, false, outerW, outerH);
+      mOuterTex = trackTex(new THREE.CanvasTexture(moCanvas));
+      mOuterTex.colorSpace = THREE.SRGBColorSpace;
+      mOuterTex.anisotropy = effectiveAniso;
+
+      const miCanvas = makeProjectPanelCanvas(mirrorProj, null, true, innerW, innerH);
+      mInnerTex = trackTex(new THREE.CanvasTexture(miCanvas));
+      mInnerTex.colorSpace = THREE.SRGBColorSpace;
+      mInnerTex.anisotropy = effectiveAniso;
+      mInnerTex.wrapS = THREE.RepeatWrapping;
+      mInnerTex.repeat.x = -1;
+      mInnerTex.offset.x = 1;
+
+      mBottomTex = trackTex(makeSingleRimTexture(mirrorProj, true, effectiveAniso));
+
+      if (mirrorProj.image) {
+        const mImg = new Image();
+        mImg.crossOrigin = 'anonymous';
+        mImg.onload = () => {
+          if (isDisposed) return;
+          const oC = makeProjectPanelCanvas(mirrorProj, mImg, false, outerW, outerH);
+          const oCtx = mOuterTex.image.getContext('2d');
+          oCtx.clearRect(0, 0, oC.width, oC.height);
+          oCtx.drawImage(oC, 0, 0);
+          mOuterTex.needsUpdate = true;
+
+          const iC = makeProjectPanelCanvas(mirrorProj, mImg, true, innerW, innerH);
+          const iCtx = mInnerTex.image.getContext('2d');
+          iCtx.clearRect(0, 0, iC.width, iC.height);
+          iCtx.drawImage(iC, 0, 0);
+          mInnerTex.needsUpdate = true;
+        };
+        mImg.src = mirrorProj.image;
+      }
+    }
+
+    const mirrorDrumMat = trackMat(new THREE.MeshStandardMaterial({
+      color: 0x5c361d,
+      metalness: 0.48,
+      roughness: 0.42,
+      emissive: 0x3b1f0d,
+      emissiveIntensity: isMirrorCopy ? 0.16 : 0.22,
+      transparent: true,
+      opacity: isMirrorCopy ? 0.22 : 0.88,
+      depthWrite: !isMirrorCopy,
+      side: mirrorSideOuter,
+    }));
+    const mirrorDrum = new THREE.Mesh(drumGeo, mirrorDrumMat);
+    mirrorDrum.renderOrder = 1;
+    reflectionGroup.add(mirrorDrum);
+
+    const mirrorBottomRimMat = trackMat(new THREE.MeshStandardMaterial({
+      map: mBottomTex,
+      metalness: 0.45,
+      roughness: 0.42,
+      transparent: true,
+      opacity: isMirrorCopy ? 0.34 : 0.92,
+      depthWrite: !isMirrorCopy,
+      side: mirrorSideOuter,
+    }));
+    const mirrorBottomRim = new THREE.Mesh(rimGeo, mirrorBottomRimMat);
+    mirrorBottomRim.rotation.x = isMirrorCopy ? Math.PI / 2 : -Math.PI / 2;
+    mirrorBottomRim.position.y = isMirrorCopy ? -halfH - 0.004 : halfH + 0.004;
+    mirrorBottomRim.renderOrder = 1;
+    reflectionGroup.add(mirrorBottomRim);
+
+    const mirrorTrimNearMat = trackMat(new THREE.MeshStandardMaterial({
+      color: 0xe5a93c,
+      metalness: 0.85,
+      roughness: 0.25,
+      emissive: 0xe5a93c,
+      emissiveIntensity: isMirrorCopy ? 0.18 : 0.14,
+      transparent: true,
+      opacity: isMirrorCopy ? 0.42 : 0.95,
+      depthWrite: !isMirrorCopy,
+      side: mirrorSideOuter,
+    }));
+    const mirrorTrimY = isMirrorCopy ? -halfH + 0.015 : halfH - 0.015;
+    const mirrorOtNear = new THREE.Mesh(outerTrimGeo, mirrorTrimNearMat);
+    mirrorOtNear.rotation.x = Math.PI / 2;
+    mirrorOtNear.position.y = mirrorTrimY;
+    mirrorOtNear.renderOrder = 2;
+    reflectionGroup.add(mirrorOtNear);
+
+    const mirrorItNear = new THREE.Mesh(innerTrimGeo, mirrorTrimNearMat);
+    mirrorItNear.rotation.x = Math.PI / 2;
+    mirrorItNear.position.y = mirrorTrimY;
+    mirrorItNear.renderOrder = 2;
+    reflectionGroup.add(mirrorItNear);
+
+    const mirrorOuterMat = trackMat(new THREE.MeshStandardMaterial({
+      map: mOuterTex,
+      alphaMap: isMirrorCopy ? reflectionFadeTex : null,
+      roughness: 0.4,
+      metalness: 0.12,
+      emissive: new THREE.Color(0xffffff),
+      emissiveMap: mOuterTex,
+      emissiveIntensity: isMirrorCopy ? 0.18 : 0.28,
+      transparent: true,
+      opacity: isMirrorCopy ? 0.92 : 0.96,
+      depthWrite: !isMirrorCopy,
+      side: mirrorSideOuter,
+    }));
+
+    const mirrorInnerMat = trackMat(new THREE.MeshStandardMaterial({
+      map: mInnerTex,
+      alphaMap: isMirrorCopy ? reflectionFadeTex : null,
+      roughness: 0.48,
+      metalness: 0.14,
+      emissive: new THREE.Color(0xffffff),
+      emissiveMap: mInnerTex,
+      emissiveIntensity: isMirrorCopy ? 0.14 : 0.22,
+      transparent: true,
+      opacity: isMirrorCopy ? 0.78 : 0.92,
+      depthWrite: !isMirrorCopy,
+      side: mirrorSideInner,
+    }));
+
+    [0, Math.PI].forEach((rotY) => {
+      const mOuter = new THREE.Mesh(outerWallGeo, mirrorOuterMat);
+      mOuter.rotation.y = rotY;
+      mOuter.renderOrder = 2;
+      reflectionGroup.add(mOuter);
+
+      const mInner = new THREE.Mesh(innerWallGeo, mirrorInnerMat);
+      mInner.rotation.y = rotY;
+      mInner.renderOrder = 2;
+      reflectionGroup.add(mInner);
+    });
+
     ringEntries.push({
       idx,
       project,
+      mirrorProject: mirrorProj,
       slotGroup,
       spinnerGroup,
+      reflectionGroup,
+      isMirrorCopy,
       drumMat,
       trimMat,
       outerMat,
@@ -454,22 +628,25 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
       curRotY: 0,
       targetRotX: 0,
       targetRotY: 0,
-      curScale: count === 1 ? 1.32 : idx === 0 ? 1.2 : 0.86,
+      curScale: count === 1 ? 1.25 : idx === 0 ? 1.06 : 1.0,
     });
   });
 
   function setVisualState(hoveredIndex, activeIndex, delta, elapsed, isSpinningIdx) {
+    let stillMoving = false;
     ringEntries.forEach((entry) => {
       const isHovered = entry.idx === hoveredIndex;
       const isActive = entry.idx === activeIndex;
       const isSpinning = entry.idx === isSpinningIdx;
 
-      const baseScale = count === 1 ? 1.32 : isActive ? 1.22 : isHovered ? 1.0 : 0.84;
-      entry.curScale = THREE.MathUtils.damp(entry.curScale, baseScale, 5.5, delta);
+      const baseScale = count === 1 ? 1.25 : isHovered ? 1.08 : isActive ? 1.06 : 1.0;
+      const nextScale = THREE.MathUtils.damp(entry.curScale, baseScale, 5.5, delta);
+      if (Math.abs(nextScale - baseScale) > 0.001) stillMoving = true;
+      entry.curScale = nextScale;
       entry.slotGroup.scale.setScalar(entry.curScale);
 
-      // Ultra-calm subtle float keeping rings grounded on the Saturn plane
-      entry.slotGroup.position.y = Math.sin(elapsed * 0.7 + entry.idx * 1.4) * 0.03;
+      // Completely static vertical placement (no idle bobbing)
+      entry.slotGroup.position.y = 0;
 
       if (isHovered || isSpinning) {
         entry.outerMat.emissiveIntensity = 0.44;
@@ -488,6 +665,7 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
         entry.trimMat.emissiveIntensity = 0.02;
       }
     });
+    return stillMoving;
   }
 
   function dispose() {
