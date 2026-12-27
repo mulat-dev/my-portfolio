@@ -34,15 +34,6 @@ const ProjectRing3D = ({
   const targetOrbitYRef = useRef(0);
 
   useEffect(() => {
-    const count = Math.max(1, projects.length);
-    const step = (Math.PI * 2) / count;
-    const desired = -activeIndex * step;
-    const prev = targetOrbitYRef.current;
-    const diff = ((((desired - prev) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    targetOrbitYRef.current = prev + diff;
-  }, [activeIndex, projects.length]);
-
-  useEffect(() => {
     const container = mountRef.current;
     if (!container) return undefined;
 
@@ -317,7 +308,7 @@ const ProjectRing3D = ({
           if (clickIdx === curIdx) {
             open(projects[clickIdx]);
           } else {
-            // Bring clicked ring to front and reset its angle upright
+            // Reset clicked ring upright and pop it out in place without rotating the orbit
             const entry = orbitSystem.ringEntries[clickIdx];
             if (entry) {
               entry.targetRotX = 0;
@@ -326,12 +317,6 @@ const ProjectRing3D = ({
             sel(clickIdx);
           }
         }
-      } else if (mode === 'orbit' && orbitSystem.count > 1) {
-        // Snap Saturn orbit smoothly to whichever project is now nearest the front
-        const step = orbitSystem.stepAngle;
-        const snapped = Math.round(-targetOrbitYRef.current / step);
-        const wrapped = ((snapped % orbitSystem.count) + orbitSystem.count) % orbitSystem.count;
-        callbacksRef.current.onSelectIndex(wrapped);
       } else if (mode === 'ring' && hitIdx >= 0) {
         lastSpinTime[hitIdx] = performance.now();
       }

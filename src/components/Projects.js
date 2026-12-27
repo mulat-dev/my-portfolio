@@ -111,7 +111,7 @@ const FILTERS = ['All', 'E-commerce', 'Web Apps', 'Community'];
 
 const Projects = () => {
   const [activeFilter, setActiveFilter] = useState('All');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(null);
   const [selected, setSelected] = useState(null);
   const stageRef = useRef(null);
 
@@ -127,7 +127,9 @@ const Projects = () => {
 
   const handleFilterChange = (category) => {
     setActiveFilter(category);
-    setActiveIndex(0);
+    const nextList =
+      category === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === category);
+    setActiveIndex(nextList.length === 1 ? 0 : null);
   };
 
   const goToIndex = useCallback(
@@ -142,17 +144,37 @@ const Projects = () => {
     [count]
   );
 
+  const activeProject =
+    activeIndex !== null && visibleProjects[activeIndex]
+      ? visibleProjects[activeIndex]
+      : null;
+
+  const handleNumberClick = useCallback(
+    (idx) => {
+      setActiveIndex((prev) => (prev === idx ? null : idx));
+    },
+    []
+  );
+
   const handleStep = useCallback(
     (dir) => {
-      goToIndex(activeIndex + dir);
+      if (activeIndex === null) {
+        goToIndex(dir > 0 ? 0 : count - 1);
+      } else {
+        goToIndex(activeIndex + dir);
+      }
     },
-    [activeIndex, goToIndex]
+    [activeIndex, count, goToIndex]
   );
 
   useEffect(() => {
     const onKeyDown = (e) => {
       if (selected) {
         if (e.key === 'Escape') setSelected(null);
+        return;
+      }
+      if (activeIndex !== null && e.key === 'Escape') {
+        setActiveIndex(null);
         return;
       }
       const tag = (e.target && e.target.tagName) || '';
@@ -168,7 +190,7 @@ const Projects = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selected, handleStep]);
+  }, [selected, activeIndex, handleStep]);
 
   useEffect(() => {
     if (!selected) return undefined;
@@ -235,10 +257,107 @@ const Projects = () => {
               </button>
             </>
           )}
+
+          {activeProject && (
+            <div
+              className="project-pop-overlay"
+              role="region"
+              aria-label={`${activeProject.title} quick preview`}
+              onClick={() => setActiveIndex(null)}
+            >
+              <article
+                key={activeProject.id}
+                className="project-pop-card"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="project-pop-close"
+                  onClick={() => setActiveIndex(null)}
+                  aria-label="Close project card"
+                >
+                  <FaTimes aria-hidden="true" />
+                </button>
+
+                <div className="project-pop-media">
+                  <img
+                    src={activeProject.image}
+                    alt={activeProject.title}
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+
+                <div className="project-pop-body">
+                  <div className="project-meta-row tabular">
+                    <span>{activeProject.index}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeProject.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeProject.year}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeProject.status}</span>
+                  </div>
+
+                  <h3 className="project-pop-title">{activeProject.title}</h3>
+                  <p className="project-pop-summary">{activeProject.summary}</p>
+
+                  <div className="project-pop-tech">
+                    {activeProject.tech.map((t, i) => (
+                      <React.Fragment key={t}>
+                        {i > 0 && <span aria-hidden="true">·</span>}
+                        <span>{t}</span>
+                      </React.Fragment>
+                    ))}
+                  </div>
+
+                  <div className="project-pop-actions">
+                    <button
+                      type="button"
+                      className="btn-primary project-pop-btn"
+                      onClick={() => setSelected(activeProject)}
+                    >
+                      View Details
+                    </button>
+                    {activeProject.link && (
+                      <a
+                        href={activeProject.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary project-pop-btn"
+                      >
+                        <span>Live Site</span>
+                        <FaExternalLinkAlt aria-hidden="true" />
+                      </a>
+                    )}
+                    {count > 1 && (
+                      <div className="project-pop-nav">
+                        <button
+                          type="button"
+                          className="project-pop-step"
+                          onClick={() => handleStep(-1)}
+                          aria-label="Previous project card"
+                        >
+                          <FaChevronLeft aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          className="project-pop-step"
+                          onClick={() => handleStep(1)}
+                          aria-label="Next project card"
+                        >
+                          <FaChevronRight aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            </div>
+          )}
         </div>
 
         <p className="ring3d-hint">
-          Hover or drag any ring to inspect all sides · Drag background to rotate orbit · Click active ring for details
+          Click any number or ring to pop up its card · Drag background to rotate orbit
         </p>
 
         {/* Minimal unboxed index strip */}
@@ -250,9 +369,9 @@ const Projects = () => {
                 type="button"
                 role="tab"
                 aria-selected={idx === activeIndex}
-                aria-label={`Jump to ${project.title}`}
+                aria-label={idx === activeIndex ? `Close ${project.title} card` : `Open ${project.title} card`}
                 className={`saturn-dot-btn tabular ${idx === activeIndex ? 'active' : ''}`}
-                onClick={() => goToIndex(idx)}
+                onClick={() => handleNumberClick(idx)}
               >
                 {project.index}
               </button>

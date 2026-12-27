@@ -628,41 +628,54 @@ export function buildProjectRingsOrbit({ projects, maxAnisotropy, isLowPower = f
       curRotY: 0,
       targetRotX: 0,
       targetRotY: 0,
-      curScale: count === 1 ? 1.25 : idx === 0 ? 1.06 : 1.0,
+      curScale: count === 1 ? 1.25 : 1.0,
+      curLift: 0,
     });
   });
 
   function setVisualState(hoveredIndex, activeIndex, delta, elapsed, isSpinningIdx) {
     let stillMoving = false;
+    const hasSelection = activeIndex !== null && activeIndex !== undefined && activeIndex >= 0;
+
     ringEntries.forEach((entry) => {
       const isHovered = entry.idx === hoveredIndex;
-      const isActive = entry.idx === activeIndex;
+      const isActive = hasSelection && entry.idx === activeIndex;
       const isSpinning = entry.idx === isSpinningIdx;
 
-      const baseScale = count === 1 ? 1.25 : isHovered ? 1.08 : isActive ? 1.06 : 1.0;
-      const nextScale = THREE.MathUtils.damp(entry.curScale, baseScale, 5.5, delta);
-      if (Math.abs(nextScale - baseScale) > 0.001) stillMoving = true;
-      entry.curScale = nextScale;
-      entry.slotGroup.scale.setScalar(entry.curScale);
-
-      // Completely static vertical placement (no idle bobbing)
+      // Keep the bottom mirror grounded on the Saturn track while the ring itself pops up & out
+      entry.slotGroup.scale.setScalar(1);
       entry.slotGroup.position.y = 0;
 
-      if (isHovered || isSpinning) {
-        entry.outerMat.emissiveIntensity = 0.44;
-        entry.innerMat.emissiveIntensity = 0.34;
-        entry.drumMat.emissiveIntensity = 0.38;
-        entry.trimMat.emissiveIntensity = 0.32;
-      } else if (isActive) {
-        entry.outerMat.emissiveIntensity = 0.34;
-        entry.innerMat.emissiveIntensity = 0.25;
-        entry.drumMat.emissiveIntensity = 0.28;
-        entry.trimMat.emissiveIntensity = 0.16;
-      } else {
-        entry.outerMat.emissiveIntensity = 0.18;
-        entry.innerMat.emissiveIntensity = 0.12;
-        entry.drumMat.emissiveIntensity = 0.16;
+      const targetScale =
+        count === 1 ? 1.25 : isActive ? 1.1 : isHovered ? 1.06 : hasSelection ? 0.96 : 1.0;
+      const targetLift = count === 1 ? 0 : isActive ? 0.45 : isHovered ? 0.25 : 0;
+
+      const nextScale = THREE.MathUtils.damp(entry.curScale, targetScale, 7.5, delta);
+      const nextLift = THREE.MathUtils.damp(entry.curLift, targetLift, 7.5, delta);
+      if (Math.abs(nextScale - targetScale) > 0.001) stillMoving = true;
+      if (Math.abs(nextLift - targetLift) > 0.001) stillMoving = true;
+
+      entry.curScale = nextScale;
+      entry.curLift = nextLift;
+
+      entry.spinnerGroup.scale.setScalar(entry.curScale);
+      entry.spinnerGroup.position.y = entry.curLift;
+
+      if (isActive || isHovered || isSpinning) {
+        entry.outerMat.emissiveIntensity = isActive ? 0.5 : 0.44;
+        entry.innerMat.emissiveIntensity = isActive ? 0.38 : 0.34;
+        entry.drumMat.emissiveIntensity = isActive ? 0.44 : 0.38;
+        entry.trimMat.emissiveIntensity = isActive ? 0.42 : 0.32;
+      } else if (hasSelection) {
+        entry.outerMat.emissiveIntensity = 0.12;
+        entry.innerMat.emissiveIntensity = 0.08;
+        entry.drumMat.emissiveIntensity = 0.1;
         entry.trimMat.emissiveIntensity = 0.02;
+      } else {
+        entry.outerMat.emissiveIntensity = 0.24;
+        entry.innerMat.emissiveIntensity = 0.16;
+        entry.drumMat.emissiveIntensity = 0.2;
+        entry.trimMat.emissiveIntensity = 0.06;
       }
     });
     return stillMoving;
