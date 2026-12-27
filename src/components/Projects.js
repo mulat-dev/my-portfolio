@@ -208,7 +208,7 @@ const Projects = () => {
             <span className="section-kicker">02. Selected Work</span>
             <h2 className="section-title">Featured Projects</h2>
             <p className="section-lead">
-              Each project has its own hollow 3D ring on the Saturn orbit — hover or drag any ring to see all of its sides.
+              Each project sits on its own square sheet along the Saturn orbit — hover or drag any sheet to inspect both sides.
             </p>
           </div>
 
@@ -357,7 +357,7 @@ const Projects = () => {
         </div>
 
         <p className="ring3d-hint">
-          Click any number or ring to pop up its card · Drag background to rotate orbit
+          Click any number or sheet to pop up its card · Drag background to rotate orbit
         </p>
 
         {/* Minimal unboxed index strip */}

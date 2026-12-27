@@ -89,29 +89,29 @@ const ProjectRing3D = ({
       const isSingle = count === 1;
       const tanHalfV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
 
-      // Approximate horizontal half-span of the ring cluster including outer drum radius
+      // Approximate horizontal half-span of the square sheet cluster
       const clusterHalfW = isSingle
-        ? 3.6
+        ? 2.8
         : count === 2
-          ? 6.4
+          ? 5.5
           : count <= 4
-            ? 7.5
+            ? 6.6
             : count === 5
-              ? 8.1
-              : 8.4;
-      // Vertical half-span covering upper ring rim down through bottom mirror reflection
-      const clusterHalfH = isSingle ? 3.2 : 4.7;
+              ? 7.3
+              : 7.9;
+      // Vertical half-span covering upright square sheet down through bottom mirror reflection
+      const clusterHalfH = isSingle ? 3.55 : 4.75;
 
       const isCompact = aspect < 1.35;
       const fillW = isCompact ? 0.92 : 0.86;
-      const fillH = isCompact ? 0.84 : 0.8;
+      const fillH = isCompact ? 0.84 : 0.82;
 
       const zForWidth = clusterHalfW / (tanHalfV * aspect * fillW);
       const zForHeight = clusterHalfH / (tanHalfV * fillH);
       const dist = Math.max(zForWidth, zForHeight);
 
-      camera.position.set(0, dist * 0.22, dist);
-      camera.lookAt(0, isSingle ? -0.45 : -0.78, 0);
+      camera.position.set(0, dist * 0.18, dist);
+      camera.lookAt(0, isSingle ? -0.95 : -1.15, 0);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
     };
@@ -501,7 +501,7 @@ const ProjectRing3D = ({
     <div
       ref={mountRef}
       className="ring3d-mount"
-      aria-label="Interactive Saturn orbit of individual hollow 3D project rings"
+      aria-label="Interactive Saturn orbit of solid square project sheets"
     />
   );
 };
