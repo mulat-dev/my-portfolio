@@ -72,8 +72,8 @@ const PROJECTS = [
       'Combines clean track discovery feeds, Firebase-backed user profiles, and lightweight community collaboration flows.',
     tech: ['React', 'Firebase', 'Tailwind CSS'],
     image: zemaImg,
-    link: null,
-    status: 'In Development',
+    link: 'https://zema-connect.vercel.app/',
+    status: 'Live',
   },
   {
     id: 'gofund-tigray',
@@ -87,8 +87,8 @@ const PROJECTS = [
       'Designed around clear campaign storytelling, real-time funding progress tracking, and accessible mobile-first contribution flows for donors worldwide.',
     tech: ['React', 'Node.js', 'Tailwind CSS'],
     image: gofundTigrayImg,
-    link: null,
-    status: 'In Development',
+    link: 'https://go-fund-tigray-j7ln.vercel.app/',
+    status: 'Live',
   },
   {
     id: 'nexpharma',
@@ -102,8 +102,8 @@ const PROJECTS = [
       'Built to streamline stock monitoring, batch expiration alerts, supplier coordination, and fast counter lookup for pharmacies and healthcare teams.',
     tech: ['React', 'Node.js', 'MongoDB'],
     image: nexPharmaImg,
-    link: null,
-    status: 'In Development',
+    link: 'https://nex-pharma.vercel.app/',
+    status: 'Live',
   },
 ];
 
