@@ -10,7 +10,7 @@ import sheqleeImg from '../assets/images/project_sheqlee_workspace_1797962346796
 import maamImg from '../assets/images/project_maam_anbessa_food_1797962346694.jpg';
 import zemaImg from '../assets/images/project_zemaconnect_music_1797962348862.jpg';
 import phylariImg from '../Assets/phylari-scent.png';
-import gofundTigrayImg from '../assets/images/project_gofund_tigray_1798326640797.jpg';
+import gofundTigrayImg from '../assets/images/gofund_tigray_clean_1798372369969.jpg';
 import nexPharmaImg from '../assets/images/project_nexpharma_1798326757587.jpg';
 import '../Styles/Projects.css';
 
